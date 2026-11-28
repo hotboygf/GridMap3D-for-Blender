@@ -37,8 +37,8 @@ class GRIDMAP_PG_settings(bpy.types.PropertyGroup):
         description="Gridmap object data"
     )
     replace_if_taken: bpy.props.BoolProperty(
-        name="Block If Taken",
-        description="Block cell placement if cell is taken by another piece",
+        name="Replace If Taken",
+        description="Replace cell with new piece. Uncheck to block instead of replace.",
         default=True,
     )
 
