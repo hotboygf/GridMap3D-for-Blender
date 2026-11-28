@@ -24,7 +24,10 @@ A new GridMap object and collection will populate in edit mode.
 
 In EDIT MODE, the GridMap N-panel allows you to switch between placement/deletion, choose meshes from the library, change levels (Z axis), and clean up the final mesh by removing double vertices at intersections.
 
-__LMB__ to place/delete. __ESC__ or __CTRL+RMB__ to cancel. __WASD__ to rotate pieces before placement. __UP/DOWN__ to change Z level.
+__LMB__ to place/delete.
+__ESC__ or __CTRL+RMB__ to cancel.
+__WASD__ to rotate pieces before placement.
+__UP/DOWN__ to change Z level.
 
 Open the info console to view cell coordinates as you place pieces.
 
