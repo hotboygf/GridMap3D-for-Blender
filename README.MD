@@ -29,7 +29,7 @@ Open the info console to view cell coordinates as you place pieces.
 
 ## Good Practices & Easy Mistakes
 
-1. Do NOT remove cells manually by clicking & deleting vertices because they will still exist in the cell dictionary. Currently, this has no effect, but in future versions that utilize materials, this will cause issues further down the road.
+1. Do NOT remove cells manually by clicking & deleting vertices because they will still exist in the cell dictionary, and therefore the block/replace toggle will break.
 
 2. Piece origins MUST be at the center of the cell in which it fits.
 
