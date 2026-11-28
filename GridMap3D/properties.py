@@ -31,6 +31,11 @@ class GRIDMAP_PG_settings(bpy.types.PropertyGroup):
         ],
         default="PLACE"
     )
+    gridmap_obj: bpy.props.PointerProperty(
+        name="Gridmap Object",
+        type=bpy.types.Object,
+        description="Gridmap object data"
+    )
 
 
 def register():

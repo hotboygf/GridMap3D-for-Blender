@@ -4,9 +4,12 @@ from mathutils import Vector, Matrix, Quaternion
 
 _modal_active = False
 
+
 class GRIDMAP_OT_generate(bpy.types.Operator):
     bl_idname = "gridmap.generate"
     bl_label = "Generate GridMap"
+
+    gridmap_obj = None
 
     def execute(self, context):
         scene = context.scene
@@ -22,12 +25,13 @@ class GRIDMAP_OT_generate(bpy.types.Operator):
 
         # 2. Create the GridMap mesh object
         mesh = bpy.data.meshes.new("GridMap_Mesh")
-        obj = bpy.data.objects.new("GridMap_Object", mesh)
-        gridmap_col.objects.link(obj)
+        gridmap_obj = bpy.data.objects.new("GridMap_Object", mesh)
+        settings.gridmap_obj = gridmap_obj
+        gridmap_col.objects.link(gridmap_obj)
 
         # 3. Store configuration & cell data
-        obj["gridmap_cell_size"] = settings.cell_size
-        obj["cells"] = {}  # dict: { "layer_x_y": "PieceObjectName" }
+        gridmap_obj["gridmap_cell_size"] = settings.cell_size
+        gridmap_obj["cells"] = {}  # dict: { "layer_x_y": "PieceObjectName" }
 
         # 4. Initialize mesh with an empty bmesh
         bm = bmesh.new()
@@ -37,8 +41,8 @@ class GRIDMAP_OT_generate(bpy.types.Operator):
 
         # 5. Select and enter Edit Mode
         bpy.ops.object.select_all(action='DESELECT')
-        obj.select_set(True)
-        context.view_layer.objects.active = obj
+        gridmap_obj.select_set(True)
+        context.view_layer.objects.active = gridmap_obj
         bpy.ops.object.mode_set(mode='EDIT')
 
         # 6. Create visual grid
@@ -80,8 +84,9 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
         # --- 1. Determine target cell -------------------------------------
         settings = context.scene.gridmap_settings
         size = settings.cell_size
-        cell_coord = self.cell_coord
-        cell_key = f"{cell_coord[0]}_{cell_coord[1]}_{cell_coord[2]}"
+        cx, cy, cz = self.cell_coord
+        cell_center = Vector((cx + 0.5, cy + 0.5, cz + 0.5)) * size
+        cell_key = f"{cx}_{cy}_{cz}"
         
         # --- 2. Fetch the source piece -------------------------------------
         source = bpy.data.objects.get(self.piece_name)
@@ -91,10 +96,6 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
 
         mat = source.active_material
         mat_index = _get_or_create_material_slot(obj, mat)
-
-        # center + rotation for proper placement
-        R = Quaternion(self.rotation).to_matrix()
-        c_local = sum((Vector(c) for c in source.bound_box), Vector()) / 8.0
 
         # --- 3. Merge geometry into the GridMap mesh -----------------------
         # Get the source mesh data.
@@ -107,11 +108,12 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
         bm = bmesh.from_edit_mesh(obj.data)
         key_layer = bm.faces.layers.string.get("cell_key") or bm.faces.layers.string.new("cell_key")
 
-        offset = Vector(cell_coord) * size
-       
+        
+        R = Quaternion(self.rotation).to_matrix()
+
         vert_map = {}
         for v in source_mesh.vertices:
-            co = R @ (v.co - c_local) + c_local + offset
+            co = R @ v.co + cell_center
             vert_map[v.index] = bm.verts.new(co)
 
         bm.verts.ensure_lookup_table()
@@ -150,26 +152,24 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
 
     def invoke(self, context, event):
         global _modal_active
+        settings = context.scene.gridmap_settings
         if _modal_active:
-            # Already placing; just update the active piece and return.
-            s = context.scene.gridmap_settings
             if self.piece_name:
-                s.active_piece = self.piece_name
-            
+                settings.active_piece = self.piece_name
             return {"FINISHED"}
         _modal_active = True
 
-        s = context.scene.gridmap_settings
-
+        
         # Set the active piece from the button click, *once*.
         if self.piece_name:
-            s.active_piece = self.piece_name
+            settings.active_piece = self.piece_name
 
         self.ghost_obj = None
         self._ghost_mat = None
         self._current_piece = None
+        self._current_mode = None
         self._last_cell = None
-        
+
         self._c_local = None
         self._rotation_matrix = Matrix.Identity(3)
 
@@ -185,7 +185,7 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
         return self.invoke(context, None)
 
     def modal(self, context, event):
-        s = context.scene.gridmap_settings
+        settings = context.scene.gridmap_settings
         ROT_STEP = math.pi / 2
 
         # Cancel on Esc / Right‑click
@@ -194,21 +194,21 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
             self._cleanup_ghost(context)
             return {"CANCELLED"}
 
-        # Recreate ghost when the active piece changes
-        if (s.active_piece != self._current_piece) or (s.edit_mode != self._current_mode):
+        # Recreate ghost when the active piece or edit mode changes
+        if (settings.active_piece != self._current_piece) or (settings.edit_mode != self._current_mode):
             self._cleanup_ghost(context)
-            self._current_piece = s.active_piece
-            self._current_mode = s.edit_mode
-            if s.edit_mode == "DELETE" or s.active_piece:
+            self._current_piece = settings.active_piece
+            self._current_mode = settings.edit_mode
+            if settings.edit_mode == "DELETE" or settings.active_piece:
                 self._last_cell = self._get_cell_coord(context, event)
-                self.ghost_obj = self._create_ghost(context, s.active_piece)
-                self._update_ghost_position(s.cell_size)
+                self.ghost_obj = self._create_ghost(context, settings.active_piece)
+                self._update_ghost_position(settings.cell_size)
 
         # Update ghost position to the hovered cell
         if event.type == "MOUSEMOVE" and self.ghost_obj:
             self._last_cell = self._get_cell_coord(context, event)
             if self._last_cell:
-                self.ghost_obj.location = Vector(self._last_cell) * s.cell_size
+                self._update_ghost_position(settings.cell_size)
 
         if event.type in {"W", "A", "S", "D"} and event.value == "PRESS":
             if event.type == "W":   Δ = Matrix.Rotation(-ROT_STEP, 3, 'X')
@@ -221,19 +221,20 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
                 self.ghost_obj.rotation_mode = 'QUATERNION'
                 self.ghost_obj.rotation_quaternion = self._rotation_matrix.to_quaternion()
                 if self._last_cell is not None:
-                    self._update_ghost_position(s.cell_size)
+                    self._update_ghost_position(settings.cell_size)
             context.area.tag_redraw()
 
         if event.type == "LEFTMOUSE" and event.value == "PRESS":
             quat = self._rotation_matrix.to_quaternion()
-            if self.mode == "DELETE" and self._last_cell:
+            deleting = settings.edit_mode == "DELETE" or self.mode == "DELETE"
+            if deleting and self._last_cell:
                 bpy.ops.gridmap.delete_piece(
                     cell_coord=self._last_cell,
                     cell_key=f"{self._last_cell[0]}_{self._last_cell[1]}_{self._last_cell[2]}",
                 )
-            elif s.active_piece and self._last_cell:
+            elif settings.active_piece and self._last_cell:
                 bpy.ops.gridmap.place_piece(
-                    piece_name=s.active_piece,
+                    piece_name=settings.active_piece,
                     cell_coord=self._last_cell,
                     rotation=quat[:],
                 )
@@ -258,15 +259,17 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
                                    Vector((0,0,0)), Vector((0,0,1)))
         
         if hit:
-            cell = context.scene.gridmap_settings.cell_size
-            return (round(hit.x / cell), round(hit.y / cell), round(settings.level))
+            cell = settings.cell_size
+            return (math.floor(hit.x / cell),
+                    math.floor(hit.y / cell),
+                    settings.level)
         return None
 
     def _create_ghost(self, context, piece_name):
-        s = context.scene.gridmap_settings
-        if self.mode == "DELETE":
+        settings = context.scene.gridmap_settings
+        if settings.edit_mode == "DELETE" or self.mode == "DELETE":
             bm = bmesh.new()
-            bmesh.ops.create_cube(bm, size=s.cell_size)
+            bmesh.ops.create_cube(bm, size=settings.cell_size)
             mesh = bpy.data.meshes.new("__ghost_delete_mesh")
 
             bm.to_mesh(mesh)
@@ -281,6 +284,7 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
             ghost.display_type = "WIRE"
 
             self.ghost_obj = ghost
+            self._c_local = Vector((0.0, 0.0, 0.0))
             return ghost
             
 
@@ -288,16 +292,12 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
         if source is None or source.type != "MESH":
             return None
 
-        # get center
-        bb = source.bound_box
-        c_local = sum((Vector(c) for c in bb), Vector()) / 8.0
-
         # 1. Duplicate the object as a ghost
         ghost = source.copy()
         ghost.name = f"__ghost_{piece_name}"
         ghost.data = source.data
         
-        self._c_local = c_local
+        self._c_local = Vector((0.0, 0.0, 0.0))
 
         # 2. Link into the current view layer's active collection.
         context.collection.objects.link(ghost)
@@ -305,7 +305,7 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
         # 3. Make it non-interactive / non-renderable.
         ghost.hide_render = True
         ghost.hide_select = True
-        ghost.show_in_front = True
+        # ghost.show_in_front = True
 
         # 4. Give it a translucent "hologram" material.
         ghost_mat = bpy.data.materials.new("__ghost_mat")
@@ -328,11 +328,10 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
         return ghost
 
     def _update_ghost_position(self, cell_size):
-        if self.ghost_obj is None or self._last_cell is None or self._c_local is None:
+        if self.ghost_obj is None or self._last_cell is None:
             return
-        p = Vector(self._last_cell) * cell_size
-        R = self._rotation_matrix
-        self.ghost_obj.location = p - R @ self._c_local
+        cx, cy, cz = self._last_cell
+        self.ghost_obj.location = Vector((cx + 0.5, cy + 0.5, cz + 0.5)) * cell_size
 
     def _cleanup_ghost(self, context):
         if getattr(self, "ghost_obj", None):
@@ -365,6 +364,9 @@ class GRIDMAP_OT_level_step(bpy.types.Operator):
     def execute(self, context):
         s = context.scene.gridmap_settings
         s.level = max(0, s.level + self.delta)
+
+        # Change visual grid level here
+
         return {"FINISHED"}
 
 class GRIDMAP_OT_clean_up(bpy.types.Operator):

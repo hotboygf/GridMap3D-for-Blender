@@ -29,7 +29,8 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
 
     @classmethod
     def poll(cls, context):
-        return context.mode == "EDIT_MESH"
+        if context.scene.gridmap_settings.gridmap_obj != None:
+            return context.mode == "EDIT_MESH"
 
     def draw(self, context):
         layout = self.layout
@@ -40,12 +41,6 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
         row = layout.row(align=True)
         row.label(text="Level:")
         row.prop(settings, "level", text="")
-        # +/- buttons for quick nudging
-        sub = row.row(align=True)
-        op = sub.operator("gridmap.level_step", text="", icon="TRIA_DOWN")
-        op.delta = -1
-        op = sub.operator("gridmap.level_step", text="", icon="TRIA_UP")
-        op.delta = 1
 
         if source is None:
             layout.label(text="No piece collection selected.", icon="INFO")
@@ -63,6 +58,12 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
         op = row.operator("gridmap.place_modal", text="Remove", icon="REMOVE")
         op.mode = "DELETE"
         layout.separator()
+
+        
+        layout.label(text="Cleanup:")
+        layout.operator("gridmap.clean_up", text="Merge Duplicate Vertices", icon="AUTOMERGE_ON")
+        layout.separator()
+
         
         layout.label(text="Piece Library:")
         # List every mesh object in the source collection as a button.
@@ -74,7 +75,3 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
                 text=obj.name
             )
             op.piece_name = obj.name
-
-        layout.separator()
-        layout.label(text="Cleanup:")
-        layout.operator("gridmap.clean_up", text="Merge Duplicate Vertices", icon="AUTOMERGE_ON")
