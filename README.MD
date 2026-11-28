@@ -22,14 +22,14 @@ Open the info console to view cell coordinates as you place pieces.
 
 1. Do NOT remove cells manually by clicking & deleting vertices because they will still exist in the cell dictionary. Currently, this has no effect, but in future versions that utilize materials, this will cause issues further down the road.
 
-2. Piece origins should be at the center of the cell in which it fits.
+2. Piece origins MUST be at the center of the cell in which it fits.
 
 ## TODOS
 Future features:
 * Click and drag to place meshes in cells.
 * ~~Rotate pieces with WASD before placement.~~   _Done!_
 * Assign materials to cell slots.
-* Replace cell on click / block placement if cell is full. (Maybe a toggle option in the N-panel?)
+* ~~Replace cell on click / block placement if cell is full. (Maybe a toggle option in the N-panel?)~~   _Done!_
 * Add option to automatically generate object origins. (Likely to be unreliable for 'floating' pieces.)
 * Add level/cell grid visualization
 

@@ -62,6 +62,15 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
         
         layout.label(text="Cleanup:")
         layout.operator("gridmap.clean_up", text="Merge Duplicate Vertices", icon="AUTOMERGE_ON")
+        row = layout.row(align=True)
+        layout.separator()
+
+        row = layout.row(align=True)
+        row.label(text='Settings:')
+        row = layout.row(align=True)
+        row.prop(settings, 'replace_if_taken', text="",toggle=0)
+        row.label(text='Replace if taken.')
+        layout.label(text='Uncheck to block placement.')
         layout.separator()
 
         

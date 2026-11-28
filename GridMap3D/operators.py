@@ -76,13 +76,13 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
     rotation: bpy.props.FloatVectorProperty(size=4)
 
     def execute(self, context):
-        obj = context.active_object
+        settings = context.scene.gridmap_settings
+        obj = settings.gridmap_obj
         if not obj or obj.type != "MESH":
             self.report({"ERROR"}, "No active GridMap mesh object.")
             return {"CANCELLED"}
    
         # --- 1. Determine target cell -------------------------------------
-        settings = context.scene.gridmap_settings
         size = settings.cell_size
         cx, cy, cz = self.cell_coord
         cell_center = Vector((cx + 0.5, cy + 0.5, cz + 0.5)) * size
@@ -134,7 +134,7 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
         # --- 4. Record cell → piece name -----------------------------------
         cells = obj.get("cells", {})
         cells[cell_key] = self.piece_name
-        obj["cells"] = cells
+        settings.gridmap_obj["cells"] = cells
 
         return {"FINISHED"}
 
@@ -227,17 +227,38 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
         if event.type == "LEFTMOUSE" and event.value == "PRESS":
             quat = self._rotation_matrix.to_quaternion()
             deleting = settings.edit_mode == "DELETE" or self.mode == "DELETE"
+
+            obj = settings.gridmap_obj
+            cells = obj.get('cells',{})
+            cell_coord=self._last_cell
+            cell_key=f"{self._last_cell[0]}_{self._last_cell[1]}_{self._last_cell[2]}"
+
+            replace_bool = settings.replace_if_taken
+
             if deleting and self._last_cell:
                 bpy.ops.gridmap.delete_piece(
-                    cell_coord=self._last_cell,
-                    cell_key=f"{self._last_cell[0]}_{self._last_cell[1]}_{self._last_cell[2]}",
+                    cell_coord=cell_coord,
+                    cell_key=cell_key,
                 )
             elif settings.active_piece and self._last_cell:
-                bpy.ops.gridmap.place_piece(
-                    piece_name=settings.active_piece,
-                    cell_coord=self._last_cell,
-                    rotation=quat[:],
-                )
+                if not replace_bool:
+                    if cell_key not in cells:
+                        bpy.ops.gridmap.place_piece(
+                            piece_name=settings.active_piece,
+                            cell_coord=self._last_cell,
+                            rotation=quat[:],
+                        )
+                else:
+                    if cell_key in cells:
+                        bpy.ops.gridmap.delete_piece(
+                            cell_coord=cell_coord,
+                            cell_key=cell_key
+                        )
+                    bpy.ops.gridmap.place_piece(
+                        piece_name=settings.active_piece,
+                        cell_coord=self._last_cell,
+                        rotation=quat[:],
+                    )
 
         return {'RUNNING_MODAL'}
 
