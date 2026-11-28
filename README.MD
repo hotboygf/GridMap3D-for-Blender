@@ -40,6 +40,8 @@ Open the info console to view cell coordinates as you place pieces.
 
 2. Piece origins MUST be at the center of the cell in which it fits.
 
+3. Switch to OBJECT mode to "save" your edits and avoid accidentally undoing all your progress. Switching back to EDIT mode on the object will reopen the GridMap panel.
+
 ## TODOS
 Future features:
 * Click and drag to place meshes in cells.
