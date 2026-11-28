@@ -223,6 +223,14 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
                 if self._last_cell is not None:
                     self._update_ghost_position(settings.cell_size)
             context.area.tag_redraw()
+        
+        if event.type in {'UP_ARROW','DOWN_ARROW'} and event.value == 'PRESS':
+            if event.type == 'UP_ARROW': settings.level += 1
+            else: settings.level -= 1
+            if self.ghost_obj:
+                if self._last_cell is not None:
+                    self._update_ghost_position(settings.cell_size)
+            context.area.tag_redraw()
 
         if event.type == "LEFTMOUSE" and event.value == "PRESS":
             quat = self._rotation_matrix.to_quaternion()
@@ -373,18 +381,16 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
         blf.position(font_id, 20, 20, 0)  # Lower-left corner
         blf.size(font_id, 20.0)
         blf.color(font_id, 0.82, 0.82, 0.82, 1.0)
-        blf.draw(font_id, "Esc / Ctrl + RMB to cancel. WASD to rotate.")
+        blf.draw(font_id, "Esc / Ctrl + RMB to cancel. WASD to rotate. Up/Down to change level.")
 
 class GRIDMAP_OT_level_step(bpy.types.Operator):
     bl_idname = "gridmap.level_step"
     bl_label = "Change Grid Level"
     bl_options = {"REGISTER", "UNDO"}
 
-    delta: bpy.props.IntProperty(default=1)
-
     def execute(self, context):
-        s = context.scene.gridmap_settings
-        s.level = max(0, s.level + self.delta)
+        settings = context.scene.gridmap_settings
+        settings.level = max(0, settings.level + 1)
 
         # Change visual grid level here
 

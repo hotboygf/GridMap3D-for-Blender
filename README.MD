@@ -11,6 +11,7 @@ My biggest issue with Godot's GridMap3D is the inability to assign different mat
 * Creates a new GridMap object in Edit mode.
 * Toggle block/replace so you don't accidentally overwrite cells.
 * Rotate on the X/Z axes with WASD.
+* Quickly change levels (Z axis) with up/down arrow keys.
 * Quick clean up of double vertices.
 * Supports multiple gridmaps, even if they use the same piece collection.
 
@@ -23,7 +24,7 @@ A new GridMap object and collection will populate in edit mode.
 
 In EDIT MODE, the GridMap N-panel allows you to switch between placement/deletion, choose meshes from the library, change levels (Z axis), and clean up the final mesh by removing double vertices at intersections.
 
-__LMB__ to place/delete. __ESC__ or __CTRL+RMB__ to cancel. __WASD__ to rotate pieces before placement. (W/S around global X, A/D around global Z)
+__LMB__ to place/delete. __ESC__ or __CTRL+RMB__ to cancel. __WASD__ to rotate pieces before placement. __UP/DOWN__ to change Z level.
 
 Open the info console to view cell coordinates as you place pieces.
 
@@ -39,7 +40,6 @@ Future features:
 * ~~Rotate pieces with WASD before placement.~~   _Done!_
 * Assign materials to cell slots.
 * ~~Replace cell on click / block placement if cell is full. (Maybe a toggle option in the N-panel?)~~   _Done!_
-* Add option to automatically generate object origins. (Likely to be unreliable for 'floating' pieces.)
 * Add level/cell grid visualization
 
 ## Disclaimer
