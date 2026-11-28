@@ -12,7 +12,7 @@ My biggest issue with Godot's GridMap3D is the inability to assign different mat
 * Toggle block/replace so you don't accidentally overwrite cells.
 * Rotate on the X/Z axes with WASD.
 * Quick clean up of double vertices.
-* Supports multiple gridmaps.
+* Supports multiple gridmaps, even if they use the same piece collection.
 
 ## Installation
 Drag & drop the .zip into Blender and it should work automatically. Confirmed working with Blender 5.3.
