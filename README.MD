@@ -34,8 +34,11 @@ Open the info console to view cell coordinates as you place pieces.
 ## Use, Controls, Features
 
 __LMB__ to place/delete.
+
 __ESC__ or __CTRL+RMB__ to cancel.
+
 __WASD__ to rotate pieces before placement.
+
 __UP/DOWN__ to change Z level.
 
 * Need a new piece after map generation? Edit the original piece collection, and when you switch back to the GridMap object, it'll populate at the end of the list.
@@ -50,6 +53,8 @@ EDIT MODE N_PANEL:
 1. Do NOT remove cells manually by clicking & deleting vertices because they will still exist in the cell dictionary, and therefore the block/replace toggle will break.
 
 2. Piece origins MUST be at the center of the cell in which it fits.
+
+3. Switch to OBJECT mode to "save" your edits and avoid accidentally undoing all your progress. Switching back to EDIT mode on the object will reopen the GridMap panel.
 
 ## TODOS
 Future features:
