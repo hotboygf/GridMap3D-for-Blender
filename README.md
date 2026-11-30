@@ -17,6 +17,8 @@ My biggest issue with Godot's GridMap3D is the inability to assign different mat
 * Add pieces to the collection after map generation.
 
 ## Installation
+Code > Download ZIP.
+
 Drag & drop the .zip into Blender and it should work automatically. Confirmed working with Blender 5.3.
 
 ## Setup
