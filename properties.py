@@ -1,4 +1,6 @@
 # properties.py
+from pickle import FALSE
+
 import bpy
 
 
@@ -23,13 +25,9 @@ class GRIDMAP_PG_settings(bpy.types.PropertyGroup):
         name="Active Piece",
         description="Piece that will be placed with the next click",
     )
-    edit_mode: bpy.props.EnumProperty(
-        name="Edit Mode",
-        items=[
-            ("PLACE", "Place", ""),
-            ("DELETE", "Delete", ""),
-        ],
-        default="PLACE"
+    delete_mode: bpy.props.BoolProperty(
+        name="Delete mode enabled",
+        default=False
     )
     gridmap_obj: bpy.props.PointerProperty(
         name="Gridmap Object",

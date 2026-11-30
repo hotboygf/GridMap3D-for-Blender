@@ -22,7 +22,7 @@ class GRIDMAP_PT_setup(bpy.types.Panel):
 
 
 class GRIDMAP_PT_pieces(bpy.types.Panel):
-    bl_label = "GridMap Pieces"
+    bl_label = "GridMap Settings"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
     bl_category = "GridMap"
@@ -37,7 +37,12 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
         settings = context.scene.gridmap_settings
         source = settings.piece_collection
 
-         # Level selector
+        # settings
+        row = layout.row(align=True)
+        row.label_markdown(text='__Settings:__')
+        row = layout.row(align=True)
+        row.prop(settings, 'replace_if_taken', text="Replace if cell is taken",toggle=0)
+        layout.label_markdown(text='_Uncheck to block placement_')
         row = layout.row(align=True)
         row.label(text="Level:")
         row.prop(settings, "level", text="")
@@ -46,35 +51,29 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
             layout.label(text="No piece collection selected.", icon="INFO")
             return
 
+
+        layout.label_markdown(text='__Actions:__')
+
+        # delete mode
+        row = layout.row(align=True)
+        row.label(text="Delete mode:")
+        op = row.operator("gridmap.place_modal", text="Enable", icon="REMOVE")
+        op.delete_mode = True
+
+        # clean up
+        row = layout.row(align=True)
+        row.label(text="Cleanup:")
+        row.operator("gridmap.clean_up", text="Merge Vertices", icon="AUTOMERGE_ON")
+        layout.separator()
+
+
         if settings.active_piece:
             layout.label(text=f"Placing: {settings.active_piece}", icon="CURSOR")
         else:
-            layout.label(text="Select a piece below, then click in the viewport.")
-        layout.separator()
+            layout.label(text="Select a piece below, then click to place.")
 
-        row = layout.row(align=True)
-        op = row.operator("gridmap.place_modal", text="Add", icon="ADD")
-        op.mode = "PLACE"
-        op = row.operator("gridmap.place_modal", text="Remove", icon="REMOVE")
-        op.mode = "DELETE"
-        layout.separator()
-
-        
-        layout.label(text="Cleanup:")
-        layout.operator("gridmap.clean_up", text="Merge Duplicate Vertices", icon="AUTOMERGE_ON")
-        row = layout.row(align=True)
-        layout.separator()
-
-        row = layout.row(align=True)
-        row.label(text='Settings:')
-        row = layout.row(align=True)
-        row.prop(settings, 'replace_if_taken', text="",toggle=0)
-        row.label(text='Replace if taken.')
-        layout.label(text='Uncheck to block placement.')
-        layout.separator()
-
-        
         layout.label(text="Piece Library:")
+        layout.grid_flow()
         # List every mesh object in the source collection as a button.
         for obj in source.objects:
             if obj.type != "MESH":
