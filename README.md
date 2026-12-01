@@ -42,7 +42,7 @@ __WASD__ to rotate pieces before placement.
 __UP/DOWN__ to change Z level.
 
 * Need a new piece after map generation? Edit the original piece collection, and when you switch back to the GridMap object, it'll populate at the end of the list.
- * May require reloading the file to work.
+  * May require reloading the file to work.
 * Use the N_Panel to clean up cell intersections, toggle block/replace so you don't accidentally overwrite cells, and select the vertex group to assign each new piece.
 
 ### EDIT MODE N_PANEL:
