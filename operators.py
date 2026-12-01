@@ -51,7 +51,7 @@ class GRIDMAP_OT_generate(bpy.types.Operator):
         return {'FINISHED'}
 
     def _create_grid(self, context):
-        pass 
+        pass ## TODO: create grid visualization
 
 
 def _get_or_create_material_slot(obj, material):
@@ -121,7 +121,7 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
 
         bm.verts.ensure_lookup_table()
 
-        # assign to vertex group
+        ## TODO: assign to vertex group
 
         # build the piece
         for poly in source_mesh.polygons:
@@ -394,7 +394,7 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
         blf.draw(font_id, "Esc / Ctrl + RMB to cancel. WASD to rotate. Up/Down to change level.")
 
 def _update_grid(self, context):
-    pass # update grid visualization when z-level changes
+    pass ## TODO: update grid visual
 
 class GRIDMAP_OT_level_step(bpy.types.Operator):
     bl_idname = "gridmap.level_step"

@@ -61,9 +61,9 @@ EDIT MODE N_PANEL:
 ## TODOS
 Future features:
 * Click and drag to place meshes in cells.
-* ~~Rotate pieces with WASD before placement.~~   _Done!_
-* Assign materials to cell slots.
-* ~~Replace cell on click / block placement if cell is full. (Maybe a toggle option in the N-panel?)~~   _Done!_
+* ~~Rotate pieces with WASD before placement.~~   ___Done!___
+* ~~Assign materials to cell slots.~~ Revamp: Assign cells to vertex groups on placement. _(still TODO)_
+* ~~Replace cell on click / block placement if cell is full. (Maybe a toggle option in the N-panel?)~~   ___Done!___
 * Add level/cell grid visualization
 
 ## Disclaimer

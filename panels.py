@@ -6,6 +6,7 @@ class GRIDMAP_PT_setup(bpy.types.Panel):
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
     bl_category = "GridMap"
+    bl_icon = "MENU_PANEL"
 
     @classmethod
     def poll(cls, context):
@@ -26,6 +27,7 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
     bl_category = "GridMap"
+    bl_icon = "TOOL_SETTINGS"
 
     @classmethod
     def poll(cls, context):
@@ -40,7 +42,7 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
 
         # settings
         row = layout.row(align=True)
-        row.label_markdown(text='## Settings:')
+        row.label_markdown(text='### Settings:')
         row = layout.row(align=True)
         row.prop(settings, 'replace_if_taken', text="Replace if cell is taken",toggle=0)
         layout.label_markdown(text='_Uncheck to block placement_')
@@ -48,12 +50,14 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
         row.label(text="Level:")
         row.prop(settings, "level", text="")
 
+        ## TODO: get vertex group to assign
+
         if source is None:
             layout.label(text="No piece collection selected.", icon="INFO")
             return
 
 
-        layout.label_markdown(text='## Actions:')
+        layout.label_markdown(text='### Actions:')
 
         # delete mode
         row = layout.row(align=True)
@@ -72,39 +76,25 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
             layout.label(text=f"Placing: {settings.active_piece}", icon="CURSOR")
         else:
             layout.label(text="Select a piece below, then click to place.")
-
-        layout.grid_flow(columns=2,even_columns=True)
+        layout.separator()
+        
         panel = layout.panel(idname="pieces")
         # List every mesh object in the source collection as a button.
         panel[0].label(text='Piece Library:',icon="GEOMETRY_SET")
         for obj in source.objects:
             if obj.type != "MESH":
                 continue
-            layout = panel[1]
-            op = layout.operator(
-                "gridmap.place_modal",
-                text=obj.name
-            )
-            op.piece_name = obj.name
+            if panel[1] is not None:
+                row = panel[1].row(align=True)
+                op = row.operator(
+                    "gridmap.place_modal",
+                    text=obj.name
+                )
+                op.piece_name = obj.name
 
+        # advanced settings
+        panel = layout.panel(idname="advanced_settings")
+        panel[0].label(text='Advanced Settings:',icon="SETTINGS")
 
-class GRIDMAP_PT_modify(bpy.types.Panel):
-    bl_label = "Modify GridMap"
-    bl_space_type = "VIEW_3D"
-    bl_region_type = "UI"
-    bl_category = "GridMap"
-
-    @classmethod
-    def poll(cls, context):
-        if context.scene.gridmap_settings.gridmap_obj != None:
-            return context.mode == "OBJECT"
-
-    def draw(self, context):
-        layout = self.layout
-        settings = context.scene.gridmap_settings
-        source = settings.piece_collection
-        obj = settings.gridmap_obj
-
-        layout.label_markdown(text="# Vertex Groups")
-        layout.label_markdown(text="# Material Manager")
-        layout.label_markdown(text="# Advanced Settings")
+        ## TODO:
+        # 
