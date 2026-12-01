@@ -46,7 +46,7 @@ __UP/DOWN__ to change Z level.
 * Use the N_Panel to clean up cell intersections, toggle block/replace so you don't accidentally overwrite cells, and select the vertex group to assign each new piece.
 
 ### EDIT MODE N_PANEL:
-<img width="307" height="310" alt="Screenshot 2026-12-01 095703" src="https://github.com/user-attachments/assets/2bcea9e1-87c5-4b2d-9fb1-c300d09d0d8c" />
+<img width="757" height="371" alt="EDIT MODE N_PANEL" src="https://github.com/user-attachments/assets/8809ca48-9a3c-4206-8503-3d494e8a9854" />
 
 ## Good Practices & Easy Mistakes
 
@@ -67,11 +67,8 @@ Future features:
 Parts of the code were written by AI, but every line has been READ and REVIEWED by a HUMAN. Most code has been manually assembled or rewritten. AI was used purely as a boilerplate & troubleshooting tool.
 
 ## Screenshots
-<img width="1920" height="1032" alt="Screenshot 2026-11-26 165823" src="https://github.com/user-attachments/assets/21378770-eae8-458e-91c7-a918bb0be528" />
+<img width="757" height="371" alt="EDIT MODE N_PANEL" src="https://github.com/user-attachments/assets/9ff63b12-5a68-4437-b250-be79fb35e732" />
+<img width="397" height="291" alt="OBJECT MODE N_PANEL" src="https://github.com/user-attachments/assets/896a728c-1bef-4fab-aa25-2a0bb3208aeb" />
+<img width="1920" height="1032" alt="GripMad Example" src="https://github.com/user-attachments/assets/423a2b0c-d5d3-41c0-8aa6-92abbc1349d6" />
 
-<img width="1920" height="1032" alt="Screenshot 2026-11-26 165836" src="https://github.com/user-attachments/assets/aa633234-36a2-4955-a729-97945b97ed16" />
-
-<img width="1920" height="1032" alt="Screenshot 2026-11-26 165931" src="https://github.com/user-attachments/assets/13d22ebe-1255-49dc-98f5-c2a3cb478f9e" />
-
-<img width="1118" height="448" alt="image" src="https://github.com/user-attachments/assets/9078656d-bf3e-43ae-982e-a4475367c8d9" />
 
