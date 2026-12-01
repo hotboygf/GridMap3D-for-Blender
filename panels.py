@@ -6,7 +6,6 @@ class GRIDMAP_PT_setup(bpy.types.Panel):
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
     bl_category = "GridMap"
-    bl_icon = "MENU_PANEL"
 
     @classmethod
     def poll(cls, context):
@@ -27,7 +26,6 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
     bl_category = "GridMap"
-    bl_icon = "TOOL_SETTINGS"
 
     @classmethod
     def poll(cls, context):
@@ -54,7 +52,6 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
         row.label(text='Vertex Group:')
         row.prop_search(settings, "current_vx_group", obj, "vertex_groups", text="")
 
-        layout.separator()
         layout.separator()
 
         if source is None:
@@ -97,9 +94,3 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
                     text=obj.name
                 )
                 op.piece_name = obj.name
-
-        # advanced settings
-        # panel = layout.panel(idname="advanced_settings")
-        # panel[0].label(text='Advanced Settings:',icon="SETTINGS")
-
-        ## TODO: material assignment, vertex group assignment, etc.
