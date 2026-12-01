@@ -37,8 +37,8 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
     def draw(self, context):
         layout = self.layout
         settings = context.scene.gridmap_settings
-        source = settings.piece_collection
         obj = settings.gridmap_obj
+        source = settings.piece_collection
 
         # settings
         row = layout.row(align=True)
@@ -51,8 +51,8 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
         row.prop(settings, "level", text="")
         row = layout.row(align=True)
         row.label(text='Vertex Group:')
-        row.prop(settings, "current_vx_group", text="")
-        
+        row.prop_search(settings, "current_vx_group", obj, "vertex_groups", text="")
+
 
         if source is None:
             layout.label(text="No piece collection selected.", icon="INFO")

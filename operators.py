@@ -109,10 +109,10 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
         # Work on the edit-mode bmesh.
         bm = bmesh.from_edit_mesh(obj.data)
 
-        # get the current cell key as a layer
+        # set the current cell key as a face layer
         key_layer = bm.faces.layers.string.get("cell_key") or bm.faces.layers.string.new("cell_key")
 
-        # map vertices to cell key layer
+        # map vertices from source to new vertices in the GridMap mesh
         R = Quaternion(self.rotation).to_matrix()
 
         vert_map = {}
@@ -123,12 +123,12 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
         bm.verts.ensure_lookup_table()
 
         # assign to vertex group if specified
-        if self.vx_group != "":
-            vx_group = obj.vertex_groups.get(self.vx_group)
-            if vx_group is None:
-                vx_group = obj.vertex_groups.new(name=self.vx_group)
+        vg_name = settings.current_vx_group
+        vg = obj.vertex_groups.get(vg_name) if vg_name else None
+        if vg:
+            deform_layer = bm.verts.layers.deform.verify()
             for v in vert_map.values():
-                vx_group.add([v.index], 1.0, 'ADD')
+                v[deform_layer][vg.index] = 1.0
 
         # build the piece
         for poly in source_mesh.polygons:
