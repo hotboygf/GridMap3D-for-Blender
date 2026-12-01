@@ -12,6 +12,7 @@ Several key features yet to be implemented (see TODOS).
 * Set grid cell size.
 * Creates a new GridMap object in Edit mode.
 * Toggle block/replace so you don't accidentally overwrite cells.
+* Assign to vertex groups as you place.
 * Rotate on the X/Z axes with WASD.
 * Quickly change levels (Z axis) with up/down arrow keys.
 * Quick clean up of double vertices.
@@ -26,7 +27,7 @@ A new GridMap object and collection will open in edit mode.
 ### OBJECT MODE N_PANEL:
 <img src="https://github.com/hotboygf/GridMap3D-for-Blender/blob/main/Screenshots/OBJECT%20MODE%20N_PANEL.png"/>
 
-In EDIT MODE, the GridMap N-panel allows you to switch between placement/deletion, choose meshes from the library, change levels (Z axis), and clean up the final mesh by removing double vertices at intersections.
+In EDIT MODE, the GridMap N-panel allows you to switch between placement/deletion, choose meshes from the library, change levels (Z axis), choose vertex group to assign (optional) and clean up the final mesh by removing double vertices at intersections.
 
 Open the info console to view cell coordinates as you place pieces.
 
@@ -41,8 +42,8 @@ __WASD__ to rotate pieces before placement.
 __UP/DOWN__ to change Z level.
 
 * Need a new piece after map generation? Edit the original piece collection, and when you switch back to the GridMap object, it'll populate at the end of the list.
-** May require reloading the file to work.
-* Merge Duplicate Vertices button for quick cleanup.
+* * May require reloading the file to work.
+* Use the N_Panel to clean up cell intersections, toggle block/replace so you don't accidentally overwrite cells, and select the vertex group to assign each new piece.
 
 ### EDIT MODE N_PANEL:
 <img width="307" height="310" alt="Screenshot 2026-12-01 095703" src="https://github.com/user-attachments/assets/2bcea9e1-87c5-4b2d-9fb1-c300d09d0d8c" />
