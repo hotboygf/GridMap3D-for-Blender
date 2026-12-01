@@ -1,6 +1,3 @@
-# properties.py
-from pickle import FALSE
-
 import bpy
 
 class GRIDMAP_PG_settings(bpy.types.PropertyGroup):
@@ -37,6 +34,11 @@ class GRIDMAP_PG_settings(bpy.types.PropertyGroup):
         name="Replace If Taken",
         description="Replace cell with new piece. Uncheck to block instead of replace.",
         default=True,
+    )
+    current_vx_group: bpy.props.StringProperty(
+        name="Current Vertex Group",
+        description="Vertex group to assign to placed pieces",
+        default="",
     )
 
 

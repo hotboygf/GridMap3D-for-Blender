@@ -49,8 +49,10 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
         row = layout.row(align=True)
         row.label(text="Level:")
         row.prop(settings, "level", text="")
-
-        ## TODO: get vertex group to assign
+        row = layout.row(align=True)
+        row.label(text='Vertex Group:')
+        row.prop(settings, "current_vx_group", text="")
+        
 
         if source is None:
             layout.label(text="No piece collection selected.", icon="INFO")
@@ -97,12 +99,3 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
         panel[0].label(text='Advanced Settings:',icon="SETTINGS")
 
         ## TODO: material assignment, vertex group assignment, etc.
-
-
-def register():
-    bpy.utils.register_class(GRIDMAP_PT_setup)
-    bpy.utils.register_class(GRIDMAP_PT_pieces)
-
-def unregister():
-    bpy.utils.unregister_class(GRIDMAP_PT_setup)
-    bpy.utils.unregister_class(GRIDMAP_PT_pieces)

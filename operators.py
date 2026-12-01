@@ -74,6 +74,7 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
     piece_name: bpy.props.StringProperty()
     cell_coord: bpy.props.IntVectorProperty(size=3)
     rotation: bpy.props.FloatVectorProperty(size=4)
+    vx_group: bpy.props.StringProperty(default="")
 
     def execute(self, context):
         settings = context.scene.gridmap_settings
@@ -121,7 +122,13 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
 
         bm.verts.ensure_lookup_table()
 
-        ## TODO: assign to vertex group
+        # assign to vertex group if specified
+        if self.vx_group != "":
+            vx_group = obj.vertex_groups.get(self.vx_group)
+            if vx_group is None:
+                vx_group = obj.vertex_groups.new(name=self.vx_group)
+            for v in vert_map.values():
+                vx_group.add([v.index], 1.0, 'ADD')
 
         # build the piece
         for poly in source_mesh.polygons:
