@@ -96,5 +96,13 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
         panel = layout.panel(idname="advanced_settings")
         panel[0].label(text='Advanced Settings:',icon="SETTINGS")
 
-        ## TODO:
-        # 
+        ## TODO: material assignment, vertex group assignment, etc.
+
+
+def register():
+    bpy.utils.register_class(GRIDMAP_PT_setup)
+    bpy.utils.register_class(GRIDMAP_PT_pieces)
+
+def unregister():
+    bpy.utils.unregister_class(GRIDMAP_PT_setup)
+    bpy.utils.unregister_class(GRIDMAP_PT_pieces)

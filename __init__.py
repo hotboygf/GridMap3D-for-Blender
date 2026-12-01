@@ -16,20 +16,35 @@ bl_info = {
     "author": "Juno Paige",
     "description": "",
     "blender": (4, 20, 0),
-    "version": (0, 0, 1),
+    "version": (1, 1, 1),
     "location": "",
     "warning": "",
     "category": "Generic",
 }
 
-from . import auto_load
+import bpy
+from . import operators, panels, properties
 
-auto_load.init()
-
+classes = [
+    properties.GRIDMAP_PG_settings,
+    operators.GRIDMAP_OT_generate,
+    operators.GRIDMAP_OT_place_piece,
+    operators.GRIDMAP_OT_place_modal,
+    operators.GRIDMAP_OT_delete_piece,
+    operators.GRIDMAP_OT_level_step,
+    operators.GRIDMAP_OT_clean_up,
+    panels.GRIDMAP_PT_setup,
+    panels.GRIDMAP_PT_pieces,
+]
 
 def register():
-    auto_load.register()
-
+    for cls in classes:
+        bpy.utils.register_class(cls)
+    bpy.types.Scene.gridmap_settings = bpy.props.PointerProperty(
+        type=properties.GRIDMAP_PG_settings
+    )
 
 def unregister():
-    auto_load.unregister()
+    del bpy.types.Scene.gridmap_settings
+    for cls in reversed(classes):
+        bpy.utils.unregister_class(cls)

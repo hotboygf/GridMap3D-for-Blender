@@ -16,11 +16,6 @@ My biggest issue with Godot's GridMap3D is the inability to assign different mat
 * Supports multiple gridmaps, even if they use the same piece collection.
 * Add pieces to the collection after map generation.
 
-## Installation
-Code > Download ZIP.
-
-Drag & drop the .zip into Blender and it should work automatically. Confirmed working with Blender 5.3.
-
 ## Setup
 In OBJECT MODE, there is a GridMap N-panel. Select the collection of meshes you want to turn into a mesh library, and click generate gridmap. Ensure that the ORIGIN of every piece is at the CENTER of the cell in which it fits.
 
