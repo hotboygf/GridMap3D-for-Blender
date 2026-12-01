@@ -1,9 +1,11 @@
 # GridMap3D for Blender
-GridMap3D addon for Blender, inspired by Godot 4.x GridMap3D node.
+### GridMap3D addon for Blender, inspired by Godot 4.x GridMap3D node.
 
 <img src="https://github.com/hotboygf/GridMap3D-for-Blender/blob/dbc4262649765e0a31c4227b1ca5b35acfc6940e/Screenshots/GripMad%20Example.png"/>
 
-My biggest issue with Godot's GridMap3D is the inability to assign different materials to different parts without having to make a billion copies of each piece. Blender's material management is far superior, in my opinion, but I like the quick versatility of blocking out a map with Godot's GridMap3D. So I made this! It's still in alpha and there's plenty of quality of life improvements to be made, but I figured I'd upload it now in case anyone else wants to have a look at it.
+My biggest issue with Godot's GridMap3D is the inability to assign different materials to different parts without having to make a billion copies of each piece. Blender's material management is far superior, in my opinion, but I like the quick versatility of blocking out a map with Godot's GridMap3D. So I made this!
+
+Several key features yet to be implemented (see TODOS).
 
 ## Features
 
@@ -21,7 +23,7 @@ In OBJECT MODE, there is a GridMap N-panel. Select the collection of meshes you 
 
 A new GridMap object and collection will open in edit mode.
 
-OBJECT MODE N_PANEL:
+### OBJECT MODE N_PANEL:
 <img src="https://github.com/hotboygf/GridMap3D-for-Blender/blob/main/Screenshots/OBJECT%20MODE%20N_PANEL.png"/>
 
 In EDIT MODE, the GridMap N-panel allows you to switch between placement/deletion, choose meshes from the library, change levels (Z axis), and clean up the final mesh by removing double vertices at intersections.
@@ -42,8 +44,8 @@ __UP/DOWN__ to change Z level.
 ** May require reloading the file to work.
 * Merge Duplicate Vertices button for quick cleanup.
 
-EDIT MODE N_PANEL:
-<img src="https://github.com/hotboygf/GridMap3D-for-Blender/blob/main/Screenshots/EDIT%20MODE%20N_PANEL.png"/>
+### EDIT MODE N_PANEL:
+<img width="307" height="310" alt="Screenshot 2026-12-01 095703" src="https://github.com/user-attachments/assets/2bcea9e1-87c5-4b2d-9fb1-c300d09d0d8c" />
 
 ## Good Practices & Easy Mistakes
 
