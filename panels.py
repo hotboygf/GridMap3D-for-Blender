@@ -41,7 +41,8 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
         source = settings.piece_collection
 
         # settings
-        row = layout.row(align=True)
+        row = layout.row()
+        row.label(text="",icon="SETTINGS")
         row.label_markdown(text='### Settings:')
         row = layout.row(align=True)
         row.prop(settings, 'replace_if_taken', text="Replace if cell is taken",toggle=0)
@@ -53,13 +54,16 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
         row.label(text='Vertex Group:')
         row.prop_search(settings, "current_vx_group", obj, "vertex_groups", text="")
 
+        layout.separator()
+        layout.separator()
 
         if source is None:
             layout.label(text="No piece collection selected.", icon="INFO")
             return
 
-
-        layout.label_markdown(text='### Actions:')
+        row = layout.row()
+        row.label(text="",icon="TOOL_SETTINGS")
+        row.label_markdown(text='### Actions:')
 
         # delete mode
         row = layout.row(align=True)
@@ -95,7 +99,7 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
                 op.piece_name = obj.name
 
         # advanced settings
-        panel = layout.panel(idname="advanced_settings")
-        panel[0].label(text='Advanced Settings:',icon="SETTINGS")
+        # panel = layout.panel(idname="advanced_settings")
+        # panel[0].label(text='Advanced Settings:',icon="SETTINGS")
 
         ## TODO: material assignment, vertex group assignment, etc.
