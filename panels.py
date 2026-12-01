@@ -36,10 +36,11 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
         layout = self.layout
         settings = context.scene.gridmap_settings
         source = settings.piece_collection
+        obj = settings.gridmap_obj
 
         # settings
         row = layout.row(align=True)
-        row.label_markdown(text='__Settings:__')
+        row.label_markdown(text='## Settings:')
         row = layout.row(align=True)
         row.prop(settings, 'replace_if_taken', text="Replace if cell is taken",toggle=0)
         layout.label_markdown(text='_Uncheck to block placement_')
@@ -52,7 +53,7 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
             return
 
 
-        layout.label_markdown(text='__Actions:__')
+        layout.label_markdown(text='## Actions:')
 
         # delete mode
         row = layout.row(align=True)
@@ -72,14 +73,38 @@ class GRIDMAP_PT_pieces(bpy.types.Panel):
         else:
             layout.label(text="Select a piece below, then click to place.")
 
-        layout.label(text="Piece Library:")
-        layout.grid_flow()
+        layout.grid_flow(columns=2,even_columns=True)
+        panel = layout.panel(idname="pieces")
         # List every mesh object in the source collection as a button.
+        panel[0].label(text='Piece Library:',icon="GEOMETRY_SET")
         for obj in source.objects:
             if obj.type != "MESH":
                 continue
+            layout = panel[1]
             op = layout.operator(
                 "gridmap.place_modal",
                 text=obj.name
             )
             op.piece_name = obj.name
+
+
+class GRIDMAP_PT_modify(bpy.types.Panel):
+    bl_label = "Modify GridMap"
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "GridMap"
+
+    @classmethod
+    def poll(cls, context):
+        if context.scene.gridmap_settings.gridmap_obj != None:
+            return context.mode == "OBJECT"
+
+    def draw(self, context):
+        layout = self.layout
+        settings = context.scene.gridmap_settings
+        source = settings.piece_collection
+        obj = settings.gridmap_obj
+
+        layout.label_markdown(text="# Vertex Groups")
+        layout.label_markdown(text="# Material Manager")
+        layout.label_markdown(text="# Advanced Settings")

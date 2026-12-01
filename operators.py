@@ -94,8 +94,9 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
             self.report({"ERROR"}, f"Piece '{self.piece_name}' not found.")
             return {"CANCELLED"}
 
+        # copy material info
         mat = source.active_material
-        mat_index = _get_or_create_material_slot(obj, mat)
+        mat_index = _get_or_create_material_slot(obj, material=mat)
 
         # --- 3. Merge geometry into the GridMap mesh -----------------------
         # Get the source mesh data.
@@ -119,6 +120,8 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
             vert_map[v.index] = bm.verts.new(co)
 
         bm.verts.ensure_lookup_table()
+
+        # assign to vertex group
 
         # build the piece
         for poly in source_mesh.polygons:
@@ -390,8 +393,8 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
         blf.color(font_id, 0.82, 0.82, 0.82, 1.0)
         blf.draw(font_id, "Esc / Ctrl + RMB to cancel. WASD to rotate. Up/Down to change level.")
 
-    def _update_grid(self, context):
-        pass # update grid visualization when z-level changes
+def _update_grid(self, context):
+    pass # update grid visualization when z-level changes
 
 class GRIDMAP_OT_level_step(bpy.types.Operator):
     bl_idname = "gridmap.level_step"
@@ -403,6 +406,7 @@ class GRIDMAP_OT_level_step(bpy.types.Operator):
         settings.level = max(0, settings.level + 1)
 
         # Change visual grid level here
+        _update_grid()
 
         return {"FINISHED"}
 

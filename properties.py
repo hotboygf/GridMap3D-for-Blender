@@ -3,7 +3,6 @@ from pickle import FALSE
 
 import bpy
 
-
 class GRIDMAP_PG_settings(bpy.types.PropertyGroup):
     piece_collection: bpy.props.PointerProperty(
         name="Piece Collection",
@@ -39,6 +38,7 @@ class GRIDMAP_PG_settings(bpy.types.PropertyGroup):
         description="Replace cell with new piece. Uncheck to block instead of replace.",
         default=True,
     )
+
 
 
 def register():
