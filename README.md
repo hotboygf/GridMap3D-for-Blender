@@ -48,10 +48,9 @@ EDIT MODE N_PANEL:
 ## Good Practices & Easy Mistakes
 
 1. Do NOT remove cells manually by clicking & deleting vertices because they will still exist in the cell dictionary, and therefore the block/replace toggle will break.
-
 2. Piece origins MUST be at the center of the cell in which it fits.
-
 3. Switch to OBJECT mode to "save" your edits and avoid accidentally undoing all your progress. Switching back to EDIT mode on the object will reopen the GridMap panel.
+4. Modifiers on your map pieces may not transfer to map. Recommend applying all geometry modifiers before adding to collection.
 
 ## TODOS
 Future features:
