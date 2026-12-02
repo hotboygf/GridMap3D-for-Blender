@@ -33,8 +33,12 @@ classes = [
     operators.GRIDMAP_OT_delete_piece,
     operators.GRIDMAP_OT_level_step,
     operators.GRIDMAP_OT_clean_up,
+    operators.GRIDMAP_OT_edit_tags,
+    operators.GRIDMAP_OT_add_tag,
+    operators.GRIDMAP_OT_remove_tag,
+    operators.GRIDMAP_OT_filter_pieces,
     panels.GRIDMAP_PT_setup,
-    panels.GRIDMAP_PT_pieces,
+    panels.GRIDMAP_PT_modal,
 ]
 
 def register():

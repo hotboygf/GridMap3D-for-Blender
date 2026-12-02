@@ -8,6 +8,7 @@ _modal_active = False
 class GRIDMAP_OT_generate(bpy.types.Operator):
     bl_idname = "gridmap.generate"
     bl_label = "Generate GridMap"
+    bl_options = {"REGISTER", "UNDO"}
 
     gridmap_obj = None
 
@@ -20,22 +21,26 @@ class GRIDMAP_OT_generate(bpy.types.Operator):
             return {'CANCELLED'}
 
         # 1. Create a new collection for the GridMap
-        gridmap_col = bpy.data.collections.new("GridMap")
-        context.collection.children.link(gridmap_col)
+        gridmap_col = bpy.data.collections.get("GridMap_Collection")
+        if not gridmap_col:
+            gridmap_col = bpy.data.collections.new("GridMap_Collection")
+            context.collection.children.link(gridmap_col)
+            settings.gridmap_col = gridmap_col
 
         # 2. Create the GridMap mesh object
-        mesh = bpy.data.meshes.new("GridMap_Mesh")
-        gridmap_obj = bpy.data.objects.new("GridMap_Object", mesh)
+        mesh = bpy.data.meshes.new(f"GridMap")
+        gridmap_obj = bpy.data.objects.new(f"GridMap", mesh)
         settings.gridmap_obj = gridmap_obj
         gridmap_col.objects.link(gridmap_obj)
 
         # 3. Store configuration & cell data
-        gridmap_obj["gridmap_cell_size"] = settings.cell_size
+        gridmap_obj["cell_size"] = settings.cell_size
         gridmap_obj["cells"] = {}  # dict: { "layer_x_y": "PieceObjectName" }
+        gridmap_obj['piece_col'] = settings.piece_collection.name # tie the piece collection to the gridmap object
 
         # 4. Initialize mesh with an empty bmesh
         bm = bmesh.new()
-        bm.faces.layers.string.new("cell_key")
+        bm.faces.layers.string.new("cell_key") # assign a face layer to store cell keys
         bm.to_mesh(mesh)
         bm.free()
 
@@ -53,7 +58,7 @@ class GRIDMAP_OT_generate(bpy.types.Operator):
     def _create_grid(self, context):
         pass ## TODO: create grid visualization
 
-
+# transfer materials from piece to gridmap
 def _get_or_create_material_slot(obj, material):
     # Return the slot index for material on obj, adding a slot if needed.
     if material is None: return 0
@@ -84,7 +89,7 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
             return {"CANCELLED"}
    
         # --- 1. Determine target cell -------------------------------------
-        size = settings.cell_size
+        size = obj.get("cell_size", 2.0)
         cx, cy, cz = self.cell_coord
         cell_center = Vector((cx + 0.5, cy + 0.5, cz + 0.5)) * size
         cell_key = f"{cx}_{cy}_{cz}"
@@ -151,6 +156,12 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
         cells[cell_key] = self.piece_name
         settings.gridmap_obj["cells"] = cells
 
+        # Add piece name to the list of pieces in the gridmap
+        pieces = settings.gridmap_obj.get("pieces", {})
+        if self.piece_name not in pieces:
+            pieces[self.piece_name] = []
+            settings.gridmap_obj["pieces"] = pieces
+
         return {"FINISHED"}
 
 
@@ -203,7 +214,7 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
         ROT_STEP = math.pi / 2
 
         # Cancel on Esc / Right‑click
-        if event.type == "ESC" or (event.type == "RIGHTMOUSE" and event.value == "PRESS" and event.ctrl):
+        if event.type == "ESC" or (event.type == "RIGHTMOUSE" and event.value == "PRESS"):
             bpy.types.SpaceView3D.draw_handler_remove(self._draw_handle, 'WINDOW')
             self._cleanup_ghost(context)
             return {"CANCELLED"}
@@ -245,6 +256,7 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
             if self.ghost_obj:
                 if self._last_cell is not None:
                     self._update_ghost_position(cell_size=settings.cell_size)
+            _update_grid(self, context)
             context.area.tag_redraw()
 
         # click to place
@@ -398,10 +410,12 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
         blf.position(font_id, 20, 20, 0)  # Lower-left corner
         blf.size(font_id, 20.0)
         blf.color(font_id, 0.82, 0.82, 0.82, 1.0)
-        blf.draw(font_id, "Esc / Ctrl + RMB to cancel. WASD to rotate. Up/Down to change level.")
+        blf.draw(font_id, "Esc / RMB to cancel. WASD to rotate. Up/Down to change level.")
+
 
 def _update_grid(self, context):
     pass ## TODO: update grid visual
+
 
 class GRIDMAP_OT_level_step(bpy.types.Operator):
     bl_idname = "gridmap.level_step"
@@ -413,15 +427,15 @@ class GRIDMAP_OT_level_step(bpy.types.Operator):
         settings.level = max(0, settings.level + 1)
 
         # Change visual grid level here
-        _update_grid()
+        _update_grid(self, context)
 
         return {"FINISHED"}
+
 
 class GRIDMAP_OT_clean_up(bpy.types.Operator):
     bl_idname = "gridmap.clean_up"
     bl_label = "Clean Up GridMap"
     bl_options = {"REGISTER", "UNDO"}
-
 
     def execute(self, context):
         obj = context.active_object
@@ -431,6 +445,7 @@ class GRIDMAP_OT_clean_up(bpy.types.Operator):
         bmesh.update_edit_mesh(obj.data)
 
         return {"FINISHED"}
+
 
 class GRIDMAP_OT_delete_piece(bpy.types.Operator):
     bl_idname = "gridmap.delete_piece"
@@ -470,4 +485,127 @@ class GRIDMAP_OT_delete_piece(bpy.types.Operator):
         cells.pop(self.cell_key, None)
         obj["cells"] = cells
 
+        return {"FINISHED"}
+
+
+class GRIDMAP_OT_edit_tags(bpy.types.Operator):
+    bl_idname = "gridmap.edit_tags"
+    bl_label = "Edit Tags"
+    bl_options = {"REGISTER", "UNDO"}
+
+    piece_name: bpy.props.StringProperty()
+
+    def invoke(self, context, event):
+        settings = context.scene.gridmap_settings
+        tags = settings.piece_tags
+        piece = bpy.data.objects.get(self.piece_name)
+        if not piece:
+            self.report({"ERROR"}, "Piece not found.")
+            return {"CANCELLED"}
+
+        # populate the tag list from the piece + any tags used elsewhere
+        settings.piece_tags.clear()
+        existing = set(piece.get("tags", []))
+        for name in sorted(existing):
+            t = tags.add()
+            t.name = name
+            t.enabled = True
+
+        # also offer tags that exist on other pieces, unchecked
+        for other in settings.piece_collection.objects:
+            for name in other.get("tags", []):
+                if not any(t.name == name for t in tags):
+                    t = tags.add()
+                    t.name = name
+                    t.enabled = False
+
+        return context.window_manager.invoke_props_dialog(self, width=240)
+
+    def draw(self, context):
+        settings = context.scene.gridmap_settings
+        tags = settings.piece_tags
+        layout = self.layout
+        layout.label(text=f"Tags for '{self.piece_name}'")
+        for i, t in enumerate(tags):
+            row = layout.row(align=True)
+            row.prop(t, "enabled", text=t.name)
+            op = row.operator("gridmap.remove_tag", text="", icon="X")
+            op.index = i
+        layout.separator()
+        row = layout.row(align=True)
+        row.prop(settings, "new_tag", text="")
+        op = row.operator("gridmap.add_tag", text="", icon="ADD")
+
+    def execute(self, context):
+        piece = bpy.data.objects.get(self.piece_name)
+        if not piece:
+            return {"CANCELLED"}
+        tags = context.scene.gridmap_settings.piece_tags
+        piece["tags"] = [t.name for t in tags if t.enabled]
+        return {"FINISHED"}
+
+
+class GRIDMAP_OT_add_tag(bpy.types.Operator):
+    bl_idname = "gridmap.add_tag"
+    bl_label = "Add Tag"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        settings = context.scene.gridmap_settings
+        name = settings.new_tag.strip()
+        if not name:
+            return {"CANCELLED"}
+        tags = context.scene.gridmap_settings.piece_tags
+        if any(t.name == name for t in tags):
+            return {"CANCELLED"}
+        t = tags.add()
+        t.name = name
+        t.enabled = True
+        settings.new_tag = ""
+        return {"FINISHED"}
+
+
+class GRIDMAP_OT_remove_tag(bpy.types.Operator):
+    bl_idname = "gridmap.remove_tag"
+    bl_label = "Remove Tag"
+    bl_options = {"REGISTER", "UNDO"}
+
+    index: bpy.props.IntProperty()
+
+    def execute(self, context):
+        tags = context.scene.gridmap_settings.piece_tags
+        if 0 <= self.index < len(tags):
+            tags.remove(self.index)
+        return {"FINISHED"}
+
+
+class GRIDMAP_OT_filter_pieces(bpy.types.Operator):
+    bl_idname = "gridmap.filter_pieces"
+    bl_label = "Filter Pieces by Tag"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def invoke(self, context, event):
+        settings = context.scene.gridmap_settings
+        tags = settings.piece_tags
+        tag_names = sorted({t.name for t in tags})
+        if not tag_names:
+            self.report({"INFO"}, "No tags available to filter.")
+            return {"CANCELLED"}
+        return context.window_manager.invoke_props_dialog(self, width=240)
+
+    def draw(self, context):
+        layout = self.layout
+        settings = context.scene.gridmap_settings
+        layout.label(text="Filter Pieces by Tag")
+        for t in settings.piece_tags:
+            layout.prop(t, "enabled", text=t.name)
+
+    def execute(self, context):
+        settings = context.scene.gridmap_settings
+        filter_tags = {t.name for t in settings.piece_tags if t.enabled}
+        settings.filter_tags.clear()
+        for name in filter_tags:
+            t = settings.filter_tags.add()
+            t.name = name
+            t.enabled = True
         return {"FINISHED"}
