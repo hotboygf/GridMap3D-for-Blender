@@ -91,7 +91,8 @@ class GRIDMAP_PT_modal(bpy.types.Panel):
         row.operator('gridmap.filter_pieces', text="Filter by Tag", icon="FILTER")
         panel = layout.panel(idname="pieces")
         panel[0].label(text='Piece Library:',icon="GEOMETRY_SET")
-        for obj in source.objects:
+        sorted_objects = sorted(source.objects, key=lambda o: o.name)
+        for obj in sorted_objects:
             if obj.type != "MESH":
                 continue
             if settings.filter_tags and not any(
