@@ -16,7 +16,7 @@ Several key features yet to be implemented (see TODOS).
 * Rotate on the X/Z axes with WASD.
 * Quickly change levels (Z axis) with up/down arrow keys.
 * Quick clean up of double vertices.
-* Supports multiple gridmaps, even if they use the same piece collection.
+* Supports multiple gridmaps, even if they use the same piece collection. - _There is a known error in editing the first gridmap after a second is created._
 * Add pieces to the collection after map generation.
 
 ## Setup
