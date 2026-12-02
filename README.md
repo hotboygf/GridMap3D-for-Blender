@@ -45,6 +45,7 @@ __UP/DOWN__ to change Z level.
 * Need a new piece after map generation? Edit the original piece collection, and when you switch back to the GridMap object, it'll populate at the end of the list.
   * May require reloading the file to work.
 * Use the N_Panel to clean up cell intersections, toggle block/replace so you don't accidentally overwrite cells, and select the vertex group to assign each new piece.
+* Assign tags to pieces and filter by tag so you're not bogged down with an oversized library.
 
 ### EDIT MODE N_PANEL:
 <img width="757" height="371" alt="EDIT MODE N_PANEL" src="https://github.com/user-attachments/assets/8809ca48-9a3c-4206-8503-3d494e8a9854" />
@@ -55,6 +56,7 @@ __UP/DOWN__ to change Z level.
 2. Piece origins MUST be at the center of the cell in which it fits.
 3. Switch to OBJECT mode to "save" your edits and avoid accidentally undoing all your progress. Switching back to EDIT mode on the object will reopen the GridMap panel.
 4. Modifiers on your map pieces may not transfer to map. Recommend applying all geometry modifiers before adding to collection.
+5. Materials will transfer from the piece to the GridMap object, but be aware that any pieces with no materials may take the material from the most recently placed piece. Likewise, if you have an untextured GridMap and add a piece with a Material, that Material will slot into the first index and the entire GridMap will resolve to that Material.
 
 ## Disclaimer
 Parts of the code were written by AI, but every line has been READ and REVIEWED by a HUMAN. Most code has been manually assembled or rewritten. AI was used purely as a boilerplate & troubleshooting tool.
