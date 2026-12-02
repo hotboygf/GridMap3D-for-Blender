@@ -12,6 +12,7 @@ Several key features yet to be implemented (see TODOS).
 * Set grid cell size.
 * Creates a new GridMap object in Edit mode.
 * Toggle block/replace so you don't accidentally overwrite cells.
+* Filter pieces by tag.
 * Assign to vertex groups as you place.
 * Rotate on the X/Z axes with WASD.
 * Quickly change levels (Z axis) with up/down arrow keys.
@@ -54,14 +55,6 @@ __UP/DOWN__ to change Z level.
 2. Piece origins MUST be at the center of the cell in which it fits.
 3. Switch to OBJECT mode to "save" your edits and avoid accidentally undoing all your progress. Switching back to EDIT mode on the object will reopen the GridMap panel.
 4. Modifiers on your map pieces may not transfer to map. Recommend applying all geometry modifiers before adding to collection.
-
-## TODOS
-Future features:
-* Click and drag to place meshes in cells.
-* ~~Rotate pieces with WASD before placement.~~   ___Done!___
-* ~~Assign materials to cell slots. Revamp: Assign cells to vertex groups on placement.~~ ___Done!___
-* ~~Replace cell on click / block placement if cell is full. (Maybe a toggle option in the N-panel?)~~   ___Done!___
-* Add level/cell grid visualization
 
 ## Disclaimer
 Parts of the code were written by AI, but every line has been READ and REVIEWED by a HUMAN. Most code has been manually assembled or rewritten. AI was used purely as a boilerplate & troubleshooting tool.
