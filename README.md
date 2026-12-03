@@ -5,8 +5,6 @@
 
 My biggest issue with Godot's GridMap3D is the inability to assign different materials to different parts without having to make a billion copies of each piece. Blender's material management is far superior, in my opinion, but I like the quick versatility of blocking out a map with Godot's GridMap3D. So I made this!
 
-Several key features yet to be implemented - check the wiki for next steps & current progress.
-
 ## Features
 
 * Set grid cell size.
