@@ -87,8 +87,7 @@ class GRIDMAP_PT_modal(bpy.types.Panel):
         layout.separator()
 
         # piece library
-        row = layout.row(align=True)
-        row.operator('gridmap.filter_pieces', text="Filter by Tag", icon="FILTER")
+        layout.operator('gridmap.filter_pieces', text="Filter by Tag", icon="FILTER")
         panel = layout.panel(idname="pieces")
         panel[0].label(text='Piece Library:',icon="GEOMETRY_SET")
         sorted_objects = sorted(source.objects, key=lambda o: o.name)

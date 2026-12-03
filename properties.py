@@ -32,7 +32,9 @@ class GRIDMAP_PG_settings(bpy.types.PropertyGroup):
     gridmap_col: bpy.props.PointerProperty(
         name="Gridmap Collection", type=bpy.types.Collection,
     )
-
+    settings_col: bpy.props.PointerProperty(
+        name="Settings Collection", type=bpy.types.Collection,
+    )
 
     bpy.utils.register_class(GRIDMAP_PG_tag)
     new_tag: bpy.props.StringProperty(name="New Tag")
