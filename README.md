@@ -36,7 +36,7 @@ Open the info console to view cell coordinates as you place pieces.
 
 __LMB__ to place/delete.
 
-__ESC__ or __CTRL+RMB__ to cancel.
+__ESC__ or __RMB__ to cancel.
 
 __WASD__ to rotate pieces before placement.
 
