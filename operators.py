@@ -59,13 +59,13 @@ class GRIDMAP_OT_generate(bpy.types.Operator):
         bpy.ops.object.mode_set(mode='EDIT')
 
         # 6. Create visual grid - uses built in view layer floor
-        cell_size = settings.cell_size
-        for area in context.screen.areas:
-            if area.type == 'VIEW_3D':
-                for space in area.spaces:
-                    if space.type == 'VIEW_3D':
-                        space.overlay.grid_scale = cell_size
-                        space.overlay.show_floor = True
+        # cell_size = settings.cell_size
+        # for area in context.screen.areas:
+        #     if area.type == 'VIEW_3D':
+        #         for space in area.spaces:
+        #             if space.type == 'VIEW_3D':
+        #                 space.overlay.grid_scale = cell_size
+        #                 space.overlay.show_floor = True
 
         return {'FINISHED'}
 
