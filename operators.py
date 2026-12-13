@@ -211,7 +211,7 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
         if self.edit_mode != "PLACE":
             settings.edit_mode = self.edit_mode
 
-        if self.piece_name:
+        elif self.piece_name:
             settings.active_piece = self.piece_name
             settings.edit_mode = "PLACE"
 

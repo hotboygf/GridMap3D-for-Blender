@@ -16,7 +16,7 @@ bl_info = {
     "author": "Juno Paige",
     "description": "",
     "blender": (4, 20, 0),
-    "version": (1, 5, 0),
+    "version": (1, 5, 1),
     "location": "",
     "warning": "",
     "category": "Generic",
