@@ -19,7 +19,14 @@ class GRIDMAP_PG_settings(bpy.types.PropertyGroup):
         name="Level", default=0,
     )
     active_piece: bpy.props.StringProperty(name="Active Piece")
-    delete_mode: bpy.props.BoolProperty(name="Delete mode enabled", default=False)
+    edit_mode: bpy.props.EnumProperty(
+        items=[
+            ("PLACE",  "Place",  ""),
+            ("DELETE", "Delete", ""),
+            ("SELECT", "Select", ""),
+        ],
+        default="PLACE",
+    ) 
     gridmap_obj: bpy.props.PointerProperty(
         name="Gridmap Object", type=bpy.types.Object,
     )
@@ -35,8 +42,7 @@ class GRIDMAP_PG_settings(bpy.types.PropertyGroup):
     settings_col: bpy.props.PointerProperty(
         name="Settings Collection", type=bpy.types.Collection,
     )
-
-    bpy.utils.register_class(GRIDMAP_PG_tag)
+    
     new_tag: bpy.props.StringProperty(name="New Tag")
     piece_tags: bpy.props.CollectionProperty(name="Piece Tags", type=GRIDMAP_PG_tag)
     filter_tags: bpy.props.CollectionProperty(name="Filter Tags", type=GRIDMAP_PG_tag)

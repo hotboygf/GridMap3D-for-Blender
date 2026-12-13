@@ -187,7 +187,14 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
     bl_options = {"REGISTER", "UNDO"}
 
     piece_name: bpy.props.StringProperty()
-    delete_mode: bpy.props.BoolProperty()
+    edit_mode: bpy.props.EnumProperty(
+        items=[
+            ("PLACE",  "Place",  ""),
+            ("DELETE", "Delete", ""),
+            ("SELECT", "Select", ""),
+        ],
+        default="PLACE",
+    )
 
     def invoke(self, context, event):
         global _modal_active
@@ -195,25 +202,25 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
         if _modal_active:
             if self.piece_name:
                 settings.active_piece = self.piece_name
+                settings.edit_mode = "PLACE"
+            elif self.edit_mode != "PLACE":
+                settings.edit_mode = self.edit_mode
             return {"FINISHED"}
         _modal_active = True
 
-        if self.delete_mode:
-            settings.delete_mode = True
+        if self.edit_mode != "PLACE":
+            settings.edit_mode = self.edit_mode
 
-        # Set the active piece from the button click, *once*.
         if self.piece_name:
             settings.active_piece = self.piece_name
-            settings.delete_mode = False
+            settings.edit_mode = "PLACE"
 
         self.ghost_obj = None
         self._ghost_mat = None
         self._current_piece = None
         self._last_cell = None
-
         self._c_local = None
         self._rotation_matrix = Matrix.Identity(3)
-
         self._dragging = False
         self._last_placed_cell = None
 
@@ -221,7 +228,6 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
         self._draw_handle = bpy.types.SpaceView3D.draw_handler_add(
             self._draw_text, args, 'WINDOW', 'POST_PIXEL'
         )
-
         context.window_manager.modal_handler_add(self)
         return {"RUNNING_MODAL"}
 
@@ -232,20 +238,29 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
         settings = context.scene.gridmap_settings
         ROT_STEP = math.pi / 2
 
+        ## General Controls
         # Cancel on Esc / Right‑click
         if event.type == "ESC" or (event.type == "RIGHTMOUSE" and event.value == "PRESS"):
             bpy.types.SpaceView3D.draw_handler_remove(self._draw_handle, 'WINDOW')
             self._cleanup_ghost(context)
             return {"CANCELLED"}
 
-        # Recreate ghost when the active piece changes
-        if (settings.active_piece != self._current_piece):
+        # Recreate ghost when the active piece or edit mode changes
+        if settings.active_piece != self._current_piece or settings.edit_mode != self._current_mode:
             self._cleanup_ghost(context)
             self._current_piece = settings.active_piece
-            if settings.active_piece:
+            self._current_mode = settings.edit_mode
+            if settings.edit_mode != "PLACE" or settings.active_piece:
                 self._last_cell = self._get_cell_coord(context, event)
                 self.ghost_obj = self._create_ghost(context, piece_name=settings.active_piece)
-                self._update_ghost_position(cell_size=settings.cell_size)
+                self._update_ghost_position(settings.cell_size)
+
+        if event.type == "MOUSEMOVE" and self.ghost_obj:
+            self._last_cell = self._get_cell_coord(context, event)
+            if self._last_cell:
+                self._update_ghost_position(settings.cell_size)
+                if self._dragging:
+                    self._place_at_current_cell(context)
 
         # Update ghost position to the hovered cell
         if event.type == "MOUSEMOVE" and self.ghost_obj:
@@ -254,21 +269,6 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
                 self._update_ghost_position(cell_size=settings.cell_size)
                 if self._dragging:
                     self._place_at_current_cell(context)
-
-        # WASD to rotate piece
-        if event.type in {"W", "A", "S", "D"} and event.value == "PRESS":
-            if event.type == "W":   Δ = Matrix.Rotation(-ROT_STEP, 3, 'X')
-            elif event.type == "S": Δ = Matrix.Rotation( ROT_STEP, 3, 'X')
-            elif event.type == "A": Δ = Matrix.Rotation(-ROT_STEP, 3, 'Z')
-            elif event.type == "D": Δ = Matrix.Rotation( ROT_STEP, 3, 'Z')
-            self._rotation_matrix = Δ @ self._rotation_matrix
-        
-            if self.ghost_obj:
-                self.ghost_obj.rotation_mode = 'QUATERNION'
-                self.ghost_obj.rotation_quaternion = self._rotation_matrix.to_quaternion()
-                if self._last_cell is not None:
-                    self._update_ghost_position(cell_size=settings.cell_size)
-            context.area.tag_redraw()
 
         # up/down to change Z level
         if event.type in {'UP_ARROW','DOWN_ARROW'} and event.value == 'PRESS':
@@ -279,12 +279,27 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
                     self._update_ghost_position(cell_size=settings.cell_size)
             context.area.tag_redraw()
 
-        # click to place
+
+        ## Place piece controls
+        if settings.edit_mode =='PLACE':
+             if event.type in {"W", "A", "S", "D"} and event.value == "PRESS":
+                if event.type == "W":   Δ = Matrix.Rotation(-ROT_STEP, 3, 'X')
+                elif event.type == "S": Δ = Matrix.Rotation( ROT_STEP, 3, 'X')
+                elif event.type == "A": Δ = Matrix.Rotation(-ROT_STEP, 3, 'Z')
+                elif event.type == "D": Δ = Matrix.Rotation( ROT_STEP, 3, 'Z')
+                self._rotation_matrix = Δ @ self._rotation_matrix
+            
+                if self.ghost_obj:
+                    self.ghost_obj.rotation_mode = 'QUATERNION'
+                    self.ghost_obj.rotation_quaternion = self._rotation_matrix.to_quaternion()
+                    if self._last_cell is not None:
+                        self._update_ghost_position(cell_size=settings.cell_size)
+                context.area.tag_redraw()
+
         if event.type == "LEFTMOUSE" and event.value == "PRESS":
             self._dragging = True
             self._last_placed_cell = None
             quat = self._rotation_matrix.to_quaternion()
-            deleting = settings.delete_mode or self.delete_mode
 
             obj = settings.gridmap_obj
             cells = obj.get('cells',{})
@@ -293,12 +308,13 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
 
             replace_bool = settings.replace_if_taken
 
-            if deleting and self._last_cell:
+            ## Delete mode controls
+            if settings.edit_mode == 'DELETE' and self._last_cell:
                 bpy.ops.gridmap.delete_piece(
                     cell_coord=cell_coord,
                     cell_key=cell_key,
                 )
-            elif settings.active_piece and self._last_cell:
+            elif settings.edit_mode == 'PLACE' and settings.active_piece and self._last_cell:
                 if not replace_bool:
                     if cell_key not in cells:
                         bpy.ops.gridmap.place_piece(
@@ -317,6 +333,12 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
                         cell_coord=self._last_cell,
                         rotation=quat[:],
                     )
+            elif settings.edit_mode == 'SELECT' and self._last_cell:
+                bpy.ops.gridmap.select_cell(
+                    cell_coord=cell_coord,
+                    cell_key=cell_key,
+                    extend=event.shift,
+                )
 
         if event.type == "LEFTMOUSE" and event.value == "RELEASE":
             self._dragging = False
@@ -354,18 +376,28 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
         if not cell:
             return
         if cell == self._last_placed_cell:
-            return   # already handled this cell during this drag
+            return
+
+        cell_key = f"{cell[0]}_{cell[1]}_{cell[2]}"
+        mode = settings.edit_mode
+
+        if mode == "SELECT":
+            bpy.ops.gridmap.select_cell(
+                cell_coord=cell,
+                cell_key=cell_key,
+                extend=True if self._dragging else False,
+            )
+            self._last_placed_cell = cell
+            return
 
         obj = settings.gridmap_obj
         cells = obj.get("cells", {})
-        cell_key = f"{cell[0]}_{cell[1]}_{cell[2]}"
-        deleting = settings.delete_mode or self.delete_mode
         quat = self._rotation_matrix.to_quaternion()
 
-        if deleting:
+        if mode == "DELETE":
             if cell_key in cells:
                 bpy.ops.gridmap.delete_piece(cell_coord=cell, cell_key=cell_key)
-        elif settings.active_piece:
+        elif mode == "PLACE" and settings.active_piece:
             if cell_key in cells:
                 if not settings.replace_if_taken:
                     return
@@ -381,17 +413,17 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
     def _create_ghost(self, context, piece_name):
         settings = context.scene.gridmap_settings
         settings_col = settings.settings_col
-        if settings.delete_mode or self.delete_mode:
+
+        if settings.edit_mode in {"DELETE", "SELECT"}:
+            # wireframe cube preview
             bm = bmesh.new()
             bmesh.ops.create_cube(bm, size=settings.cell_size)
-            mesh = bpy.data.meshes.new("__ghost_delete_mesh")
-
+            mesh = bpy.data.meshes.new("__ghost_cube_mesh")
             bm.to_mesh(mesh)
             bm.free()
 
-            ghost = bpy.data.objects.new("__ghost_delete", mesh)
+            ghost = bpy.data.objects.new("__ghost_cube", mesh)
             settings_col.objects.link(ghost)
-
             ghost.hide_render = True
             ghost.hide_select = True
             ghost.show_in_front = True
@@ -437,7 +469,7 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
         cx, cy, cz = self._last_cell
         self.ghost_obj.location = Vector((cx + 0.5, cy + 0.5, cz + 0.5)) * cell_size
 
-    def _cleanup_ghost(self, context):
+    def _remove_ghost(self):
         if getattr(self, "ghost_obj", None):
             mesh = self.ghost_obj.data
             bpy.data.objects.remove(self.ghost_obj, do_unlink=True)
@@ -448,7 +480,9 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
             if self._ghost_material.users == 0:
                 bpy.data.materials.remove(self._ghost_material)
             self._ghost_material = None
-        context.scene.gridmap_settings.delete_mode = False
+
+    def _cleanup_ghost(self, context):
+        self._remove_ghost()
         global _modal_active
         _modal_active = False
 
@@ -648,4 +682,41 @@ class GRIDMAP_OT_filter_pieces(bpy.types.Operator):
             t = settings.filter_tags.add()
             t.name = name
             t.enabled = True
+        return {"FINISHED"}
+
+
+class GRIDMAP_OT_select_cell(bpy.types.Operator):
+    bl_idname = "gridmap.select_cell"
+    bl_label = "Select Cell"
+    bl_options = {"REGISTER", "UNDO"}
+
+    cell_coord: bpy.props.IntVectorProperty(size=3)
+    cell_key: bpy.props.StringProperty()
+    extend: bpy.props.BoolProperty(default=False)   # shift-click behavior
+
+    def execute(self, context):
+        obj = context.active_object
+        if not obj or obj.type != "MESH":
+            return {"CANCELLED"}
+
+        bm = bmesh.from_edit_mesh(obj.data)
+        layer = bm.faces.layers.string.get("cell_key")
+        if layer is None:
+            return {"CANCELLED"}
+
+        target = self.cell_key.encode("utf-8")
+
+        if not self.extend:
+            for v in bm.verts: v.select = False
+            for e in bm.edges: e.select = False
+            for f in bm.faces: f.select = False
+
+        matched = [f for f in bm.faces if f[layer] == target]
+        for f in matched:
+            f.select = True
+
+        bm.select_flush(True)          # faces → edges, verts
+        bm.select_flush_mode()         # honour current select_mode
+        bmesh.update_edit_mesh(obj.data)
+
         return {"FINISHED"}

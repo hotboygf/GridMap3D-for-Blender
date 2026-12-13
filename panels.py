@@ -70,8 +70,14 @@ class GRIDMAP_PT_modal(bpy.types.Panel):
         # delete mode
         row = layout.row(align=True)
         row.label(text="Delete mode:")
-        op = row.operator("gridmap.place_modal", text="Enable", icon="REMOVE")
-        op.delete_mode = True
+        op = row.operator("gridmap.place_modal", text="Delete Pieces", icon="REMOVE")
+        op.edit_mode = 'DELETE'
+
+        # select mode
+        row = layout.row(align=True)
+        row.label(text='Select mode:')
+        op = row.operator('gridmap.place_modal', text='Select Cells', icon='RESTRICT_SELECT_OFF')
+        op.edit_mode = 'SELECT'
 
         # clean up
         row = layout.row(align=True)

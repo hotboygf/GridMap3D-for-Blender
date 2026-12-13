@@ -16,7 +16,7 @@ bl_info = {
     "author": "Juno Paige",
     "description": "",
     "blender": (4, 20, 0),
-    "version": (1, 1, 1),
+    "version": (1, 5, 0),
     "location": "",
     "warning": "",
     "category": "Generic",
@@ -26,6 +26,7 @@ import bpy
 from . import operators, panels, properties
 
 classes = [
+    properties.GRIDMAP_PG_tag,
     properties.GRIDMAP_PG_settings,
     operators.GRIDMAP_OT_generate,
     operators.GRIDMAP_OT_place_piece,
@@ -37,6 +38,7 @@ classes = [
     operators.GRIDMAP_OT_add_tag,
     operators.GRIDMAP_OT_remove_tag,
     operators.GRIDMAP_OT_filter_pieces,
+    operators.GRIDMAP_OT_select_cell,
     panels.GRIDMAP_PT_setup,
     panels.GRIDMAP_PT_modal,
 ]
