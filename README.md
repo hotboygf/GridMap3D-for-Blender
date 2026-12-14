@@ -25,7 +25,8 @@ In OBJECT MODE, there is a GridMap N-panel. Select the collection of meshes you 
 A new GridMap object and collection will open in edit mode.
 
 ### OBJECT MODE N_PANEL:
-<img src="https://github.com/hotboygf/GridMap3D-for-Blender/blob/main/Screenshots/OBJECT%20MODE%20N_PANEL.png"/>
+<img width="587" height="421" alt="Screenshot 2026-12-14 112000" src="https://github.com/user-attachments/assets/03aa9b22-a0d2-45cd-bc0e-e512e04a02aa" />
+
 
 In EDIT MODE, the GridMap N-panel allows you to switch between placement/deletion, choose meshes from the library, change levels (Z axis), choose vertex group to assign (optional) and clean up the final mesh by removing double vertices at intersections.
 
@@ -48,11 +49,11 @@ __UP/DOWN__ to change Z level.
 * __New:__ Cell selection tool for easy mesh manipulation. Block first, add materials and groups later!
 
 ### EDIT MODE N_PANEL:
-<img width="757" height="371" alt="EDIT MODE N_PANEL" src="https://github.com/user-attachments/assets/8809ca48-9a3c-4206-8503-3d494e8a9854" />
+<img width="644" height="446" alt="Screenshot 2026-12-14 112015" src="https://github.com/user-attachments/assets/16b52b24-775b-432f-8e48-f5de3141fd0d" />
 
 ## Good Practices & Easy Mistakes
 
-1. Do NOT remove cells manually by clicking & deleting vertices because they will still exist in the cell dictionary, and therefore the block/replace toggle will break.
+1. Do NOT remove cells manually by clicking & deleting vertices because they will still exist in the cell dictionary, and therefore the block/replace toggle may break.
 2. Piece origins MUST be at the center of the cell in which it fits.
 3. Switch to OBJECT mode to "save" your edits and avoid accidentally undoing all your progress. Switching back to EDIT mode on the object will reopen the GridMap panel.
 4. Modifiers on your map pieces may not transfer to map. Recommend applying all geometry modifiers before adding to collection.
