@@ -15,7 +15,7 @@ My biggest issue with Godot's GridMap3D is the inability to assign different mat
 * Rotate on the X/Z axes with WASD.
 * Quickly change levels (Z axis) with up/down arrow keys.
 * Quick clean up of double vertices.
-* Supports multiple gridmaps, even if they use the same piece collection. - _There is a known error in editing the first gridmap after a second is created._
+* Supports multiple gridmaps, even if they use the same piece collection.
 * Add pieces to the collection after map generation.
 * __New!:__ Cell selection tool for easy mesh manipulation.
 
@@ -44,7 +44,8 @@ __UP/DOWN__ to change Z level.
 * Need a new piece after map generation? Edit the original piece collection, and when you switch back to the GridMap object, it'll populate at the end of the list.
   * May require reloading the file to work.
 * Use the N_Panel to clean up cell intersections, toggle block/replace so you don't accidentally overwrite cells, and select the vertex group to assign each new piece.
-* Assign tags to pieces and filter by tag so you're not bogged down with an oversized library.
+* Assign tags to pieces and filter by tag so you're not bogged down with an oversized library. Tags are attached to the piece library, not the gridmap, so you can have multiple gridmaps using the same collection and the tags will transfer automatically.
+* __New:__ Cell selection tool for easy mesh manipulation. Block first, add materials and groups later!
 
 ### EDIT MODE N_PANEL:
 <img width="757" height="371" alt="EDIT MODE N_PANEL" src="https://github.com/user-attachments/assets/8809ca48-9a3c-4206-8503-3d494e8a9854" />
