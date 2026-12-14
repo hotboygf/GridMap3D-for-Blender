@@ -38,7 +38,6 @@ class GRIDMAP_OT_generate(bpy.types.Operator):
         # 2. Create the GridMap mesh object
         mesh = bpy.data.meshes.new(f"GridMap")
         gridmap_obj = bpy.data.objects.new(f"GridMap", mesh)
-        settings.gridmap_obj = gridmap_obj
         gridmap_col.objects.link(gridmap_obj)
 
         # 3. Store configuration & cell data
@@ -85,16 +84,16 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
 
     def execute(self, context):
         settings = context.scene.gridmap_settings
-        obj = settings.gridmap_obj
+        obj = context.active_object
         if not obj or obj.type != "MESH":
             self.report({"ERROR"}, "No active GridMap mesh object.")
             return {"CANCELLED"}
    
-        self._build_piece(obj, settings)
+        self._build_piece(obj, settings, context)
         
         return {"FINISHED"}
 
-    def _build_piece(self, obj, settings):
+    def _build_piece(self, obj, settings, context):
         # --- 1. Determine target cell -------------------------------------
         size = obj.get("cell_size", 2.0)
         cx, cy, cz = self.cell_coord
@@ -163,13 +162,13 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
         # --- 4. Record cell → piece name -----------------------------------
         cells = obj.get("cells", {})
         cells[cell_key] = self.piece_name
-        settings.gridmap_obj["cells"] = cells
+        context.active_object["cells"] = cells
 
         # Add piece name to the list of pieces in the gridmap
-        pieces = settings.gridmap_obj.get("pieces", {})
+        pieces = context.active_object.get("pieces", {})
         if self.piece_name not in pieces:
             pieces[self.piece_name] = []
-            settings.gridmap_obj["pieces"] = pieces
+            context.active_object["pieces"] = pieces
 
         return
 
@@ -306,7 +305,7 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
             self._last_placed_cell = None
             quat = self._rotation_matrix.to_quaternion()
 
-            obj = settings.gridmap_obj
+            obj = context.active_object
             cells = obj.get('cells',{})
             cell_coord=self._last_cell
             cell_key=f"{self._last_cell[0]}_{self._last_cell[1]}_{self._last_cell[2]}"
@@ -395,7 +394,7 @@ class GRIDMAP_OT_place_modal(bpy.types.Operator):
             self._last_placed_cell = cell
             return
 
-        obj = settings.gridmap_obj
+        obj = context.active_object
         cells = obj.get("cells", {})
         quat = self._rotation_matrix.to_quaternion()
 

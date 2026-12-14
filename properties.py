@@ -27,9 +27,6 @@ class GRIDMAP_PG_settings(bpy.types.PropertyGroup):
         ],
         default="PLACE",
     ) 
-    gridmap_obj: bpy.props.PointerProperty(
-        name="Gridmap Object", type=bpy.types.Object,
-    )
     replace_if_taken: bpy.props.BoolProperty(
         name="Replace If Taken", default=True,
     )

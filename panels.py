@@ -15,19 +15,29 @@ class GRIDMAP_PT_setup(bpy.types.Panel):
         layout = self.layout
         settings = context.scene.gridmap_settings
 
-        layout.label(text='Step 1:')
-        box = layout.box()
-        box.prop(settings, "piece_collection")
-        box.prop(settings, "cell_size")
+        if context.active_object != None and 'piece_col' in context.active_object:
+            row = layout.row()
+            row.label(text="Actions",icon="TOOL_SETTINGS")
 
-        layout.label(text='Step 2:')
-        box = layout.box()
-        box.label(text='Modifier Stack')
-        box.prop(settings, 'add_subsurf',icon='MOD_SUBSURF')
-        if settings.add_subsurf:
-            box.prop(settings, 'subsurf_options',icon='MOD_SMOOTH')
-        box.prop(settings, 'add_decimate',icon='MOD_DECIM')
-        layout.operator("gridmap.generate", text="Generate GridMap")
+            row = layout.row(align=True)
+            row.label(text="Cleanup:")
+            row.operator("gridmap.clean_up", text="Merge Vertices", icon="AUTOMERGE_ON")
+            layout.separator()
+
+        else:
+            layout.label(text='Step 1:')
+            box = layout.box()
+            box.prop(settings, "piece_collection")
+            box.prop(settings, "cell_size")
+
+            layout.label(text='Step 2:')
+            box = layout.box()
+            box.label(text='Modifier Stack')
+            box.prop(settings, 'add_subsurf',icon='MOD_SUBSURF')
+            if settings.add_subsurf:
+                box.prop(settings, 'subsurf_options',icon='MOD_SMOOTH')
+            box.prop(settings, 'add_decimate',icon='MOD_DECIM')
+            layout.operator("gridmap.generate", text="Generate GridMap")
 
 
 class GRIDMAP_PT_modal(bpy.types.Panel):
@@ -38,22 +48,24 @@ class GRIDMAP_PT_modal(bpy.types.Panel):
 
     @classmethod
     def poll(cls, context):
-        if context.scene.gridmap_settings.gridmap_obj != None:
-            return context.mode == "EDIT_MESH"
-
+        obj = context.active_object
+        return (context.mode == "EDIT_MESH"
+                and obj is not None
+                and "cell_size" in obj
+                and 'piece_col' in obj)
+    
     def draw(self, context):
         layout = self.layout
         settings = context.scene.gridmap_settings
-        obj = settings.gridmap_obj
+        obj = context.active_object
         source = bpy.data.collections.get(obj['piece_col'])
 
         # settings
         row = layout.row()
-        row.label(text="",icon="SETTINGS")
-        row.label_markdown(text='### Settings:')
+        row.label(text="Settings",icon="SETTINGS")
 
         row = layout.row(align=True)
-        row.prop(settings, 'replace_if_taken', text="Replace if cell is taken",toggle=0)
+        row.prop(settings, 'replace_if_taken', text="Replace if cell is taken",toggle=0,icon='AREA_SWAP')
         layout.label_markdown(text='_Uncheck to block placement_')
 
         row = layout.row(align=True)
