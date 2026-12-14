@@ -17,6 +17,7 @@ My biggest issue with Godot's GridMap3D is the inability to assign different mat
 * Quick clean up of double vertices.
 * Supports multiple gridmaps, even if they use the same piece collection. - _There is a known error in editing the first gridmap after a second is created._
 * Add pieces to the collection after map generation.
+* __New!:__ Cell selection tool for easy mesh manipulation.
 
 ## Setup
 In OBJECT MODE, there is a GridMap N-panel. Select the collection of meshes you want to turn into a mesh library, and click generate gridmap. Ensure that the ORIGIN of every piece is at the CENTER of the cell in which it fits.
