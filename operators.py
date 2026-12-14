@@ -127,10 +127,13 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
         # map vertices from source to new vertices in the GridMap mesh
         R = Quaternion(self.rotation).to_matrix()
 
+        new_verts = []
         vert_map = {}
         for v in source_mesh.vertices:
             co = R @ v.co + cell_center
-            vert_map[v.index] = bm.verts.new(co)
+            bv = bm.verts.new(co)
+            vert_map[v.index] = bv
+            new_verts.append(bv)
 
         # build the piece
         for poly in source_mesh.polygons:
@@ -147,11 +150,8 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
         vg_name = settings.current_vx_group
         vg = obj.vertex_groups.get(vg_name) if vg_name else None
         if vg:
-            bm.verts.ensure_lookup_table()
             deform_layer = bm.verts.layers.deform.verify()
-            # Re-fetch verts by index to avoid stale references
-            for idx in vert_map.keys():
-                v = bm.verts[idx]
+            for v in new_verts:
                 if v.is_valid:
                     v[deform_layer][vg.index] = 1.0
 
