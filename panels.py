@@ -15,9 +15,18 @@ class GRIDMAP_PT_setup(bpy.types.Panel):
         layout = self.layout
         settings = context.scene.gridmap_settings
 
+        layout.label(text='Step 1:')
         box = layout.box()
         box.prop(settings, "piece_collection")
         box.prop(settings, "cell_size")
+
+        layout.label(text='Step 2:')
+        box = layout.box()
+        box.label(text='Modifier Stack')
+        box.prop(settings, 'add_subsurf',icon='MOD_SUBSURF')
+        if settings.add_subsurf:
+            box.prop(settings, 'subsurf_options',icon='MOD_SMOOTH')
+        box.prop(settings, 'add_decimate',icon='MOD_DECIM')
         layout.operator("gridmap.generate", text="Generate GridMap")
 
 
@@ -36,7 +45,7 @@ class GRIDMAP_PT_modal(bpy.types.Panel):
         layout = self.layout
         settings = context.scene.gridmap_settings
         obj = settings.gridmap_obj
-        source = settings.piece_collection
+        source = bpy.data.collections.get(obj['piece_col'])
 
         # settings
         row = layout.row()
@@ -64,8 +73,7 @@ class GRIDMAP_PT_modal(bpy.types.Panel):
         # actions
 
         row = layout.row()
-        row.label(text="",icon="TOOL_SETTINGS")
-        row.label_markdown(text='### Actions:')
+        row.label(text="Actions",icon="TOOL_SETTINGS")
 
         # delete mode
         row = layout.row(align=True)

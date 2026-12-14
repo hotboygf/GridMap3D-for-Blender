@@ -16,7 +16,7 @@ bl_info = {
     "author": "Juno Paige",
     "description": "",
     "blender": (4, 20, 0),
-    "version": (1, 5, 1),
+    "version": (1, 6, 0),
     "location": "",
     "warning": "",
     "category": "Generic",
@@ -45,7 +45,8 @@ classes = [
 
 def register():
     for cls in classes:
-        bpy.utils.register_class(cls)
+        if not getattr(cls,'is_registered',False):
+            bpy.utils.register_class(cls)
     bpy.types.Scene.gridmap_settings = bpy.props.PointerProperty(
         type=properties.GRIDMAP_PG_settings
     )

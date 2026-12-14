@@ -58,14 +58,17 @@ class GRIDMAP_OT_generate(bpy.types.Operator):
         context.view_layer.objects.active = gridmap_obj
         bpy.ops.object.mode_set(mode='EDIT')
 
-        # 6. Create visual grid - uses built in view layer floor
-        # cell_size = settings.cell_size
-        # for area in context.screen.areas:
-        #     if area.type == 'VIEW_3D':
-        #         for space in area.spaces:
-        #             if space.type == 'VIEW_3D':
-        #                 space.overlay.grid_scale = cell_size
-        #                 space.overlay.show_floor = True
+        # Add modifier stack
+        if settings.add_decimate:
+            decimate = gridmap_obj.modifiers.new(name="Decimate", type='DECIMATE')
+            decimate.decimate_type = 'DISSOLVE'
+
+        if settings.add_subsurf:
+            subsurf = gridmap_obj.modifiers.new(name="Subdivision", type='SUBSURF')
+            if settings.subsurf_options == 'ROUND':
+                subsurf.subdivision_type = 'CATMULL_CLARK'
+            elif settings.subsurf_options == 'SIMPLE':
+                subsurf.subdivision_type = 'SIMPLE'
 
         return {'FINISHED'}
 
@@ -129,16 +132,6 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
             co = R @ v.co + cell_center
             vert_map[v.index] = bm.verts.new(co)
 
-        bm.verts.ensure_lookup_table()
-
-        # assign to vertex group if specified
-        vg_name = settings.current_vx_group
-        vg = obj.vertex_groups.get(vg_name) if vg_name else None
-        if vg:
-            deform_layer = bm.verts.layers.deform.verify()
-            for v in vert_map.values():
-                v[deform_layer][vg.index] = 1.0
-
         # build the piece
         for poly in source_mesh.polygons:
             try:
@@ -149,6 +142,18 @@ class GRIDMAP_OT_place_piece(bpy.types.Operator):
                 new_face[key_layer] = cell_key.encode(encoding="utf-8")
             except ValueError:
                 pass
+
+        # assign to vertex group if specified
+        vg_name = settings.current_vx_group
+        vg = obj.vertex_groups.get(vg_name) if vg_name else None
+        if vg:
+            bm.verts.ensure_lookup_table()
+            deform_layer = bm.verts.layers.deform.verify()
+            # Re-fetch verts by index to avoid stale references
+            for idx in vert_map.keys():
+                v = bm.verts[idx]
+                if v.is_valid:
+                    v[deform_layer][vg.index] = 1.0
 
         # update mesh
         

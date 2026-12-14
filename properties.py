@@ -42,21 +42,19 @@ class GRIDMAP_PG_settings(bpy.types.PropertyGroup):
     settings_col: bpy.props.PointerProperty(
         name="Settings Collection", type=bpy.types.Collection,
     )
+    add_decimate: bpy.props.BoolProperty(
+        name='Planar Decimate', default=False
+    )
+    add_subsurf: bpy.props.BoolProperty(
+        name='Sub-Surf', default=False
+    )
+    subsurf_options: bpy.props.EnumProperty(
+        name='Sub-Surf Options', items=[
+            ('ROUND', 'Round', 'MOD_SMOOTH'),
+            ('SIMPLE', 'Simple', 'MOD_SUBSURF')
+        ]
+    )
     
     new_tag: bpy.props.StringProperty(name="New Tag")
     piece_tags: bpy.props.CollectionProperty(name="Piece Tags", type=GRIDMAP_PG_tag)
     filter_tags: bpy.props.CollectionProperty(name="Filter Tags", type=GRIDMAP_PG_tag)
-
-
-def register():
-    if not getattr(GRIDMAP_PG_settings, "is_registered", False):
-        bpy.utils.register_class(GRIDMAP_PG_settings)
-    bpy.types.Scene.gridmap_settings = bpy.props.PointerProperty(
-        type=GRIDMAP_PG_settings
-    )
-
-
-def unregister():
-    del bpy.types.Scene.gridmap_settings
-    bpy.utils.unregister_class(GRIDMAP_PG_settings)
-    bpy.utils.unregister_class(GRIDMAP_PG_tag)
